@@ -95,6 +95,7 @@ export default function FormPage() {
     father: '',
     caste: 'दमामी',
     gotra: '',
+    mobile: '',
     village: '',
     tehsil: '',
     district: '',
@@ -111,6 +112,8 @@ export default function FormPage() {
     let sanitizedVal = value;
     if (key === 'fee') {
       sanitizedVal = sanitizeDigits(value, 6);
+    } else if (key === 'mobile') {
+      sanitizedVal = sanitizeMobile(value);
     } else if (key === 'familyId') {
       sanitizedVal = sanitizeAlphanumeric(value, 30);
     } else if (key === 'father' || key === 'gotra' || key === 'caste') {
@@ -446,11 +449,17 @@ export default function FormPage() {
         }),
       );
 
+      const primaryMobile =
+        form.mobile.trim() ||
+        finalMembers.find((m) => m.mobile?.trim())?.mobile?.trim() ||
+        '';
+
       const payload = {
         name: applicantName,
         father: form.father,
         caste: form.caste,
         gotra: form.gotra,
+        mobile: primaryMobile,
         village: form.village,
         tehsil: form.tehsil,
         district: form.district,
@@ -475,6 +484,7 @@ export default function FormPage() {
         name: applicantName,
         fatherName: form.father || 'Father Name',
         gotra: form.gotra || 'Gotra',
+        mobile: primaryMobile,
         district: form.district || 'District',
         familyId: form.familyId || 'FAM-99812',
         place: form.place,
@@ -627,6 +637,17 @@ export default function FormPage() {
                     value={form.gotra}
                     onChange={(value) => updateForm('gotra', value)}
                     placeholder={t.gotraPlaceholder}
+                  />
+
+                  <Field
+                    label={t.mobile}
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    required
+                    value={form.mobile}
+                    onChange={(value) => updateForm('mobile', value)}
+                    placeholder={t.mobilePlaceholder}
                   />
 
                   <LocationSelectGroup
@@ -1440,6 +1461,8 @@ function Field({
   placeholder,
   required = false,
   type = 'text',
+  inputMode,
+  maxLength,
   error,
 }: {
   label: string;
@@ -1448,6 +1471,8 @@ function Field({
   placeholder?: string;
   required?: boolean;
   type?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+  maxLength?: number;
   error?: string;
 }) {
   return (
@@ -1460,6 +1485,8 @@ function Field({
       <input
         required={required}
         type={type}
+        inputMode={inputMode}
+        maxLength={maxLength}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? label}

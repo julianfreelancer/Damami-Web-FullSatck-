@@ -321,4 +321,33 @@ describe("Community & RBAC System Integration Tests", () => {
     expect(res.body.data[0].tehsil).toBe("Badnagar");
     expect(res.body.data[0].caste).toBe("दमामी");
   });
+
+  it("populates top-level mobile from familyMembers when omitted and finds via lookup", async () => {
+    const appRes = await request()
+      .post("/api/users/application")
+      .send({
+        name: "Mahesh Solanki",
+        fatherName: "Kishan Solanki",
+        district: "Damoh",
+        tehsil: "Hatta",
+        village: "Baleh",
+        familyMembers: [
+          {
+            nameAddressGotra: "Mahesh Solanki, Baleh",
+            age: "34",
+            gender: "पुरुष",
+            mobile: "9893012345",
+          },
+        ],
+      })
+      .expect(201);
+
+    expect(appRes.body.data.mobile).toBe("9893012345");
+
+    const lookupRes = await request()
+      .get("/api/users/lookup?q=9893012345")
+      .expect(200);
+
+    expect(lookupRes.body.data.some((u: { name: string }) => u.name === "Mahesh Solanki")).toBe(true);
+  });
 });

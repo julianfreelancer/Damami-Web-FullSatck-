@@ -264,7 +264,10 @@ export const UserDetailsPage: React.FC = () => {
       return;
     }
     if (user) {
-      setFormData({ ...user });
+      setFormData({
+        ...user,
+        mobile: user.mobile || user.familyMembers?.find((m) => m.mobile)?.mobile || '',
+      });
       setFamilyMembers(user.familyMembers || []);
       setIsEditing(true);
     }
@@ -272,7 +275,10 @@ export const UserDetailsPage: React.FC = () => {
 
   const handleCancelEdit = () => {
     if (user) {
-      setFormData({ ...user });
+      setFormData({
+        ...user,
+        mobile: user.mobile || user.familyMembers?.find((m) => m.mobile)?.mobile || '',
+      });
       setFamilyMembers(user.familyMembers || []);
     }
     setIsEditing(false);
@@ -747,7 +753,11 @@ export const UserDetailsPage: React.FC = () => {
 
           {!isEditing ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <DetailItem icon={Phone} label="Mobile Number" value={user.mobile} />
+              <DetailItem
+                icon={Phone}
+                label="Mobile Number"
+                value={user.mobile || familyMembers.find((m) => m.mobile)?.mobile}
+              />
               <DetailItem icon={Mail} label="Email Address" value={user.email} />
             </div>
           ) : (

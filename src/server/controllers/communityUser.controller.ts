@@ -49,6 +49,12 @@ export const submitApplication = async (
     }),
   );
 
+  // Resolve applicant mobile from top-level field or first family member mobile
+  const resolvedMobile =
+    body.mobile?.trim() ||
+    familyMembers.find((fm) => fm.mobile?.trim())?.mobile?.trim() ||
+    "";
+
   const newUser = await User.create({
     name: body.name,
     email,
@@ -62,7 +68,7 @@ export const submitApplication = async (
     district: body.district || "",
     familyId: body.familyId || `FAM-${Math.floor(10000 + Math.random() * 90000)}`,
     feeAmount: body.feeAmount || 500,
-    mobile: body.mobile || "",
+    mobile: resolvedMobile,
     place: body.place || "",
     date: body.date || new Date().toISOString().split("T")[0],
     signature: body.signature || null,
@@ -326,6 +332,7 @@ export const lookupMemberForCertificate = async (
   const orConditions: Record<string, unknown>[] = [
     { regId: { $regex: regex } },
     { mobile: query },
+    { "familyMembers.mobile": query },
     { name: { $regex: regex } },
     { email: query.toLowerCase() },
   ];
@@ -333,6 +340,8 @@ export const lookupMemberForCertificate = async (
   if (last10Digits.length === 10) {
     orConditions.push({ mobile: last10Digits });
     orConditions.push({ mobile: { $regex: new RegExp(`${last10Digits}$`) } });
+    orConditions.push({ "familyMembers.mobile": last10Digits });
+    orConditions.push({ "familyMembers.mobile": { $regex: new RegExp(`${last10Digits}$`) } });
   }
 
   const users = await User.find({

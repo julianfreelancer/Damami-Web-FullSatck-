@@ -50,6 +50,13 @@ export const applicationZodSchema = z.object({
   father: z.string().trim().max(100).optional().default(''),
   caste: z.string().trim().max(50).optional().default('दमामी'),
   gotra: z.string().trim().max(50).optional().default(''),
+  mobile: z
+    .string()
+    .trim()
+    .regex(
+      /^[6-9]\d{9}$/,
+      'कृपया आवेदक का 10 अंकों का मान्य भारतीय मोबाइल नंबर दर्ज करें (Valid 10-digit mobile number required)',
+    ),
   village: z.string().trim().min(1, 'गाँव का चयन या नाम आवश्यक है'),
   tehsil: z.string().trim().min(1, 'तहसील का चयन आवश्यक है'),
   district: z.string().trim().min(1, 'जिले का चयन आवश्यक है'),
