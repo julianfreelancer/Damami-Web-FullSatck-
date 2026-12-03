@@ -308,4 +308,17 @@ describe("Community & RBAC System Integration Tests", () => {
     expect(auditRes.body.data.length).toBeGreaterThan(0);
     expect(auditRes.body.data.some((l: { action: string }) => l.action.includes("PAYMENT"))).toBe(true);
   });
+
+  it("looks up member by mobile number for public certificate check", async () => {
+    const res = await request()
+      .get("/api/users/lookup?q=9826011223")
+      .expect(200);
+
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+    expect(res.body.data[0].name).toBe("Rajesh Verma");
+    expect(res.body.data[0].paymentStatus).toBe("unpaid");
+    expect(res.body.data[0].tehsil).toBe("Badnagar");
+    expect(res.body.data[0].caste).toBe("दमामी");
+  });
 });

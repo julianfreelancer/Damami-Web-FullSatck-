@@ -68,6 +68,11 @@ export default function PaymentPage() {
 
   useEffect(() => {
     fetchUserData();
+    const handleApplicantUpdate = () => fetchUserData();
+    window.addEventListener('applicant-record-updated', handleApplicantUpdate);
+    return () => {
+      window.removeEventListener('applicant-record-updated', handleApplicantUpdate);
+    };
   }, [user]);
 
   const isPaid = userData?.paymentStatus === 'paid';
@@ -153,7 +158,7 @@ export default function PaymentPage() {
       setSearchResults(results);
       if (results.length === 1) {
         const single = results[0];
-        const full = await userApi.getCurrentUser(single.id);
+        const full = (await userApi.getCurrentUser(single.id)) || (single as UserRecord);
         if (full) {
           setUserData(full);
           localStorage.setItem('current_applicant_record', JSON.stringify(full));
@@ -172,7 +177,7 @@ export default function PaymentPage() {
   const handleSelectMember = async (member: any) => {
     try {
       showAlert.loading('विवरण लोड हो रहा है...', 'कृपया प्रतीक्षा करें');
-      const full = await userApi.getCurrentUser(member.id);
+      const full = (await userApi.getCurrentUser(member.id)) || (member as UserRecord);
       showAlert.close();
       if (full) {
         setUserData(full);

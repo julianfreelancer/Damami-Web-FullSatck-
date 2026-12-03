@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from '@/lib/router';
-import { Languages, LogOut, LogIn, LayoutDashboard } from 'lucide-react';
+import { Languages, LogOut, LogIn, LayoutDashboard, Download } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -71,7 +71,32 @@ export const Header: React.FC = () => {
         </NavLink>
 
         {/* Right Action Bar */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+
+          {/* User Certificate Download Page Link */}
+          <NavLink
+            to="/certificate"
+            className={({ isActive }) =>
+              `inline-flex items-center gap-1.5 rounded-xl border px-3 sm:px-3.5 py-2 text-xs font-extrabold shadow-2xs transition ${
+                isActive
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+              }`
+            }
+            title={
+              language === 'hi'
+                ? 'मोबाइल नंबर से प्रमाण-पत्र डाउनलोड करें'
+                : 'Download Certificate using Mobile Number'
+            }
+          >
+            <Download size={14} />
+            <span className="sm:hidden">
+              {language === 'hi' ? 'प्रमाण-पत्र' : 'Certificate'}
+            </span>
+            <span className="hidden sm:inline">
+              {language === 'hi' ? 'प्रमाण-पत्र डाउनलोड' : 'Download Certificate'}
+            </span>
+          </NavLink>
 
           {/* Language Selector */}
           <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-bold shadow-2xs">

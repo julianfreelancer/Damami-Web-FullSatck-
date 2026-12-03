@@ -320,29 +320,43 @@ export const lookupMemberForCertificate = async (
 
   const escaped = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
   const regex = new RegExp(escaped, "i");
+  const digits = query.replace(/\D/g, "");
+  const last10Digits = digits.length >= 10 ? digits.slice(-10) : "";
+
+  const orConditions: Record<string, unknown>[] = [
+    { regId: { $regex: regex } },
+    { mobile: query },
+    { name: { $regex: regex } },
+    { email: query.toLowerCase() },
+  ];
+
+  if (last10Digits.length === 10) {
+    orConditions.push({ mobile: last10Digits });
+    orConditions.push({ mobile: { $regex: new RegExp(`${last10Digits}$`) } });
+  }
 
   const users = await User.find({
-    $or: [
-      { regId: { $regex: regex } },
-      { mobile: query },
-      { name: { $regex: regex } },
-      { email: query.toLowerCase() },
-    ],
+    $or: orConditions,
   })
     .limit(10)
     .lean();
 
   const formatted = users.map((u) => ({
     id: u._id.toString(),
-    regId: u.regId,
+    regId: u.regId || "",
     name: u.name,
     fatherName: u.fatherName || "",
+    caste: u.caste || "दमामी",
     gotra: u.gotra || "",
     village: u.village || "",
+    tehsil: u.tehsil || "",
     district: u.district || "",
+    place: u.place || u.village || "",
+    feeAmount: u.feeAmount ?? 500,
     mobile: u.mobile ? u.mobile.replace(/(\d{2})(\d+)(\d{2})/, "$1******$3") : "",
-    paymentStatus: u.paymentStatus,
-    certificateDownloaded: u.certificateDownloaded,
+    paymentStatus: u.paymentStatus || "unpaid",
+    certificateDownloaded: Boolean(u.certificateDownloaded),
+    certificateDownloadCount: u.certificateDownloadCount || 0,
     registrationDate: u.registrationDate || (u.createdAt ? new Date(u.createdAt).toISOString().split("T")[0] : ""),
   }));
 
