@@ -77,10 +77,10 @@ export const Header: React.FC = () => {
           <NavLink
             to="/certificate"
             className={({ isActive }) =>
-              `inline-flex items-center gap-1.5 rounded-xl border px-3 sm:px-3.5 py-2 text-xs font-extrabold shadow-2xs transition ${
+              `inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 sm:px-3.5 py-2 text-xs font-extrabold shadow-2xs transition ${
                 isActive
-                  ? 'border-emerald-600 bg-emerald-600 text-white'
-                  : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-primary/20 bg-primary/5 text-primary hover:bg-primary/10'
               }`
             }
             title={

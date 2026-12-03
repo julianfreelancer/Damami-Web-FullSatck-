@@ -12,6 +12,7 @@ import {
   FileText,
   FileSpreadsheet,
   Activity,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -25,8 +26,18 @@ interface MenuItem {
   permissionKey?: PermissionKey;
 }
 
-export const Sidebar: React.FC = () => {
-  const { role, permissions } = useAuth();
+interface SidebarProps {
+  onNavigate?: () => void;
+  showCloseButton?: boolean;
+  onClose?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({
+  onNavigate,
+  showCloseButton = false,
+  onClose,
+}) => {
+  const { role, permissions, user } = useAuth();
   const { t } = useLanguage();
 
   const superAdminMenuItems: MenuItem[] = [
@@ -61,50 +72,89 @@ export const Sidebar: React.FC = () => {
   else if (role === 'ADMIN') rawList = adminMenuItems;
   else rawList = userMenuItems;
 
-  const items = role === 'ADMIN'
-    ? rawList.filter((item) => !item.permissionKey || hasPermission('ADMIN', permissions, item.permissionKey))
-    : rawList;
+  const items =
+    role === 'ADMIN'
+      ? rawList.filter((item) => !item.permissionKey || hasPermission('ADMIN', permissions, item.permissionKey))
+      : rawList;
 
   return (
-    <aside className="w-full lg:w-64 bg-white text-slate-700 p-4 shrink-0 rounded-3xl border border-slate-200/80 shadow-sm">
-      <div className="mb-4 px-3 py-2.5 text-xs font-black uppercase tracking-wider text-primary bg-primary/10 rounded-2xl border border-primary/20 flex items-center justify-between">
-        <span>
-          {role === 'SUPERADMIN'
-            ? t.roleSuperAdmin
-            : role === 'ADMIN'
-            ? t.roleAdmin
-            : t.roleUser}
-        </span>
-        {role === 'ADMIN' && (
-          <span className="text-[10px] bg-primary/15 text-primary px-2 py-0.5 rounded-md font-extrabold">{t.readOnlyBadge}</span>
+    <div className="flex h-full flex-col bg-white text-slate-700">
+      {/* Sidebar Role Header */}
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <ShieldCheck size={17} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-black uppercase tracking-wider text-primary truncate">
+              {role === 'SUPERADMIN'
+                ? t.roleSuperAdmin
+                : role === 'ADMIN'
+                ? t.roleAdmin
+                : t.roleUser}
+            </p>
+            {user?.name && (
+              <p className="text-[11px] font-semibold text-slate-500 truncate">{user.name}</p>
+            )}
+          </div>
+        </div>
+
+        {showCloseButton && onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-8 w-8 place-items-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition"
+            aria-label="Close Menu"
+          >
+            <X size={16} />
+          </button>
+        ) : (
+          role === 'ADMIN' && (
+            <span className="shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-extrabold text-primary">
+              {t.readOnlyBadge}
+            </span>
+          )
         )}
       </div>
 
-      <nav className="space-y-1">
+      {/* Navigation Links */}
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <p className="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+          Navigation
+        </p>
         {items.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
+            onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+              `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition ${
                 isActive
-                  ? 'bg-primary text-white shadow-md shadow-primary/20 font-bold'
-                  : 'text-text-body hover:bg-parchment hover:text-primary'
+                  ? 'bg-primary text-white font-bold shadow-sm shadow-primary/20'
+                  : 'font-semibold text-slate-600 hover:bg-slate-100/80 hover:text-primary'
               }`
             }
           >
-            {item.icon}
-            <span>{item.labelKey}</span>
+            <span className="shrink-0">{item.icon}</span>
+            <span className="truncate">{item.labelKey}</span>
           </NavLink>
         ))}
       </nav>
 
-      {role === 'ADMIN' && (
-        <div className="mt-8 p-3 rounded-2xl bg-parchment border border-primary/20 text-[11px] text-text-body">
-          <p className="font-bold text-primary mb-1">{t.permissionNoticeTitle}</p>
-          <p>{t.permissionNoticeDesc}</p>
-        </div>
-      )}
-    </aside>
+      {/* Bottom Notice / Footer */}
+      <div className="mt-auto border-t border-slate-100 p-3">
+        {role === 'ADMIN' ? (
+          <div className="rounded-2xl border border-primary/15 bg-parchment p-3 text-[11px] text-text-body">
+            <p className="font-bold text-primary mb-0.5">{t.permissionNoticeTitle}</p>
+            <p className="leading-relaxed text-slate-600">{t.permissionNoticeDesc}</p>
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-slate-50 px-3 py-2.5 text-[11px] text-slate-500">
+            <p className="font-bold text-slate-700">MP Damami Samaj</p>
+            <p className="text-[10px] text-slate-400">Administrative Control Panel</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 };

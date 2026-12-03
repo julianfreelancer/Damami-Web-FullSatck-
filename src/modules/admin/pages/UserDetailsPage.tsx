@@ -505,37 +505,81 @@ export const UserDetailsPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate(-1)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 shadow-xs"
-            title="Go Back"
-          >
-            <ArrowLeft size={20} />
-          </button>
+      <div className="space-y-4 border-b border-slate-200 pb-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => navigate(-1)}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 shadow-xs"
+              title="Go Back"
+            >
+              <ArrowLeft size={20} />
+            </button>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
-                {role === 'SUPERADMIN' ? 'Super Admin Portal' : 'Admin Portal'}
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-xs font-semibold text-slate-500">User Management</span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-teal-800 whitespace-nowrap">
+                  {role === 'SUPERADMIN' ? 'Super Admin Portal' : 'Admin Portal'}
+                </span>
+                <span className="text-slate-300">•</span>
+                <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
+                  User Management
+                </span>
+              </div>
+              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                {isEditing ? 'Update User Details' : 'User Profile Details'}
+              </h1>
             </div>
-            <h1 className="text-2xl font-black text-slate-900">
-              {isEditing ? 'Update User Details' : 'User Profile Details'}
-            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <StatusBadge type={isActive ? 'success' : 'default'}>
+              Status: {isEditing ? formData.status : user.status}
+            </StatusBadge>
+            <StatusBadge type={isPaid ? 'success' : 'warning'}>
+              Payment: {isEditing ? formData.paymentStatus : user.paymentStatus}
+            </StatusBadge>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusBadge type={isActive ? 'success' : 'default'}>
-            Status: {isEditing ? formData.status : user.status}
-          </StatusBadge>
-          <StatusBadge type={isPaid ? 'success' : 'warning'}>
-            Payment: {isEditing ? formData.paymentStatus : user.paymentStatus}
-          </StatusBadge>
+        {/* Action Toolbar */}
+        <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
+          {/* Certificate Preview & Download Actions */}
+          {!isEditing && (
+            <>
+              <button
+                type="button"
+                onClick={() => setIsCertModalOpen(true)}
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+              >
+                <Eye size={15} className="text-teal-700" />
+                Preview Certificate
+              </button>
+
+              <button
+                type="button"
+                disabled={downloadingCert}
+                onClick={handleDirectCertificateDownload}
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-extrabold transition disabled:opacity-60 ${
+                  isPaid
+                    ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700'
+                    : 'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                }`}
+                title={
+                  isPaid
+                    ? 'Download Membership Certificate PDF'
+                    : 'Certificate download unlocks after payment is Paid'
+                }
+              >
+                {isPaid ? <Download size={15} /> : <LockKeyhole size={15} />}
+                {downloadingCert
+                  ? t.downloading
+                  : isPaid
+                    ? 'Download Certificate'
+                    : 'Certificate Locked'}
+              </button>
+            </>
+          )}
 
           {/* Super Admin Promotion Action Button */}
           {role === 'SUPERADMIN' && (
@@ -543,13 +587,13 @@ export const UserDetailsPage: React.FC = () => {
               type="button"
               disabled={isPromoting}
               onClick={handleToggleAdminRole}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold shadow-md transition disabled:opacity-50 ${
+              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm transition disabled:opacity-50 ${
                 userRole === 'ADMIN'
                   ? 'bg-rose-700 hover:bg-rose-800 text-white shadow-rose-700/20'
                   : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20'
               }`}
             >
-              <ShieldCheck size={16} />
+              <ShieldCheck size={15} />
               {isPromoting
                 ? 'Processing...'
                 : userRole === 'ADMIN'
@@ -558,54 +602,28 @@ export const UserDetailsPage: React.FC = () => {
             </button>
           )}
 
-          {/* Certificate Download Action Button */}
-          {!isEditing && (
-            <button
-              type="button"
-              disabled={downloadingCert}
-              onClick={handleDirectCertificateDownload}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold transition disabled:opacity-60 ${
-                isPaid
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700'
-                  : 'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
-              }`}
-              title={
-                isPaid
-                  ? 'Download Membership Certificate PDF'
-                  : 'Certificate download unlocks after payment is Paid'
-              }
-            >
-              {isPaid ? <Download size={16} /> : <LockKeyhole size={16} />}
-              {downloadingCert
-                ? t.downloading
-                : isPaid
-                  ? 'Download Certificate'
-                  : 'Certificate Locked'}
-            </button>
-          )}
-
           {/* Edit / Cancel Buttons */}
           {!isEditing ? (
             canUpdate ? (
               <button
                 onClick={handleStartEdit}
-                className="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-teal-700/20 transition hover:bg-teal-800"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-teal-700 px-4 py-2 text-xs font-extrabold text-white shadow-sm shadow-teal-700/20 transition hover:bg-teal-800"
               >
-                <Edit3 size={16} />
+                <Edit3 size={15} />
                 Edit / Update User
               </button>
             ) : (
-              <div className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800">
-                <ShieldAlert size={16} />
+              <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800">
+                <ShieldAlert size={15} />
                 <span>Read Only (Update Permission Required)</span>
               </div>
             )
           ) : (
             <button
               onClick={handleCancelEdit}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-100"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100"
             >
-              <X size={16} />
+              <X size={15} />
               Cancel Edit
             </button>
           )}
@@ -649,21 +667,11 @@ export const UserDetailsPage: React.FC = () => {
                 </div>
                 <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-xs border border-white/10">
                   <p className="text-xs text-teal-200 font-medium">Certificate</p>
-                  <p className="mt-1 text-xs font-black">
+                  <p className="mt-1 text-sm font-black">
                     {(isEditing ? formData.certificateDownloaded : user.certificateDownloaded)
                       ? `Downloaded${user.certificateDownloadCount ? ` (${user.certificateDownloadCount}x)` : ''}`
                       : 'Not Downloaded'}
                   </p>
-                  {!isEditing && (
-                    <button
-                      type="button"
-                      onClick={() => setIsCertModalOpen(true)}
-                      className="mt-2 inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-white/25 transition"
-                    >
-                      <Eye size={12} />
-                      {isPaid ? 'Preview / Download' : 'View Status'}
-                    </button>
-                  )}
                 </div>
               </div>
             </div>
