@@ -1,0 +1,8 @@
+import { route } from "@/server/http/route";
+import { updatePaymentStatus } from "@/server/controllers/payment.controller";
+import { authenticate, authorize } from "@/server/middleware/auth.middleware";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export const PATCH = route(authenticate, authorize("SUPERADMIN"), updatePaymentStatus);

@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# misc
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+coverage/

@@ -1,0 +1,235 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Users,
+  CheckCircle2,
+  XCircle,
+  FileCheck,
+  Eye,
+  Shield,
+  CreditCard,
+  BarChart3,
+  IndianRupee,
+} from 'lucide-react';
+import { adminApi } from '../../../api/admin.api';
+import type { UserRecord, DashboardStats } from '../../../types/user.types';
+import { StatCard } from '../../../components/common/StatCard';
+import { LoadingState } from '../../../components/common/LoadingState';
+import { Modal } from '../../../components/common/Modal';
+import { useLanguage } from '../../../contexts/LanguageContext';
+import { useAuth } from '../../../contexts/AuthContext';
+import { hasPermission } from '../../../permissions/permission.utils';
+import { useNavigate } from '@/lib/router';
+
+export const AdminDashboardPage: React.FC = () => {
+  const { t } = useLanguage();
+  const { role, permissions } = useAuth();
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [users, setUsers] = useState<UserRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedUser, setSelectedUser] = useState<UserRecord | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    Promise.all([adminApi.getDashboardStats(), adminApi.getUsers()]).then(([sData, uData]) => {
+      setStats(sData);
+      setUsers(uData.slice(0, 6));
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) return <LoadingState />;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 py-3 text-sky-900 text-xs font-extrabold shadow-2xs">
+        <div className="flex items-center gap-2">
+          <Shield size={16} className="text-sky-700" />
+          <span>{t.readOnlyNotice}</span>
+        </div>
+        <span className="rounded-full bg-sky-200/80 px-2.5 py-0.5 text-[11px] text-sky-800">
+          {t.guardNotice}
+        </span>
+      </div>
+
+      {/* KPI Stats */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          title={t.totalUsers}
+          value={stats?.totalUsers || 0}
+          icon={<Users size={22} />}
+          color="teal"
+        />
+        <StatCard
+          title={t.totalPaidUsers}
+          value={stats?.paidUsers || 0}
+          icon={<CheckCircle2 size={22} />}
+          color="emerald"
+        />
+        <StatCard
+          title={t.totalUnpaidUsers}
+          value={stats?.unpaidUsers || 0}
+          icon={<XCircle size={22} />}
+          color="amber"
+        />
+        <StatCard
+          title={t.totalRevenue}
+          value={`₹ ${((stats?.paidUsers || 0) * 500).toLocaleString('en-IN')}`}
+          icon={<IndianRupee size={22} />}
+          color="emerald"
+        />
+      </div>
+
+      {/* Quick Shortcuts */}
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+        {hasPermission(role, permissions, 'users') && (
+          <button
+            onClick={() => navigate('/admin/users')}
+            className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:border-teal-400 hover:shadow-sm transition text-left group"
+          >
+            <div>
+              <p className="font-extrabold text-slate-800 text-xs">{t.users}</p>
+              <p className="text-[10px] text-slate-400">{t.viewDetails}</p>
+            </div>
+            <Users size={16} className="text-teal-700 group-hover:translate-x-0.5 transition" />
+          </button>
+        )}
+
+        {hasPermission(role, permissions, 'certificates') && (
+          <button
+            onClick={() => navigate('/admin/certificates')}
+            className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:border-teal-400 hover:shadow-sm transition text-left group"
+          >
+            <div>
+              <p className="font-extrabold text-slate-800 text-xs">{t.certificates}</p>
+              <p className="text-[10px] text-slate-400">{t.viewDetails}</p>
+            </div>
+            <FileCheck size={16} className="text-cyan-700 group-hover:translate-x-0.5 transition" />
+          </button>
+        )}
+
+        {hasPermission(role, permissions, 'payments') && (
+          <button
+            onClick={() => navigate('/admin/payments')}
+            className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:border-teal-400 hover:shadow-sm transition text-left group"
+          >
+            <div>
+              <p className="font-extrabold text-slate-800 text-xs">{t.payments}</p>
+              <p className="text-[10px] text-slate-400">{t.viewDetails}</p>
+            </div>
+            <CreditCard size={16} className="text-emerald-700 group-hover:translate-x-0.5 transition" />
+          </button>
+        )}
+
+        {hasPermission(role, permissions, 'analytics') && (
+          <button
+            onClick={() => navigate('/admin/analytics')}
+            className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:border-teal-400 hover:shadow-sm transition text-left group"
+          >
+            <div>
+              <p className="font-extrabold text-slate-800 text-xs">{t.analytics}</p>
+              <p className="text-[10px] text-slate-400">{t.chartAndStats}</p>
+            </div>
+            <BarChart3 size={16} className="text-purple-700 group-hover:translate-x-0.5 transition" />
+          </button>
+        )}
+      </div>
+
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 p-5 flex items-center justify-between">
+          <h3 className="text-lg font-black text-slate-900">{t.recentMembers}</h3>
+          <span className="text-xs font-extrabold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+            {t.readOnlyAdmin}
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+              <tr>
+                <th className="p-4">{t.regId}</th>
+                <th className="p-4">{t.name}</th>
+                <th className="p-4">{t.cityDistrict}</th>
+                <th className="p-4">{t.paymentStatus}</th>
+                <th className="p-4 text-right">{t.actions}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 font-medium">
+              {users.map((u) => (
+                <tr key={u.id} className="hover:bg-slate-50/70 transition">
+                  <td className="p-4 font-bold text-teal-800">{u.regId}</td>
+                  <td className="p-4 font-bold text-slate-800">{u.name}</td>
+                  <td className="p-4 text-slate-600">{u.district}</td>
+                  <td className="p-4">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        u.paymentStatus === 'paid'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {u.paymentStatus === 'paid' ? t.paid : t.unpaid}
+                    </span>
+                  </td>
+                  <td className="p-4 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => navigate(`/admin/users/${u.id}`)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                        title={t.viewDetails}
+                      >
+                        <Eye size={14} />
+                        <span>{t.viewDetails}</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={Boolean(selectedUser)}
+        onClose={() => setSelectedUser(null)}
+        title={t.userDetailsTitle}
+        maxWidth="lg"
+      >
+        {selectedUser && (
+          <div className="space-y-4 text-sm">
+            <div className="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div>
+                <p className="text-xs font-bold text-slate-400">{t.regId}</p>
+                <p className="font-extrabold text-teal-800">{selectedUser.regId}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400">{t.name}</p>
+                <p className="font-extrabold text-slate-800">{selectedUser.name}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400">{t.fatherName}</p>
+                <p className="font-semibold text-slate-700">{selectedUser.fatherName}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400">{t.gotra}</p>
+                <p className="font-semibold text-slate-700">{selectedUser.gotra}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400">{t.cityDistrict}</p>
+                <p className="font-semibold text-slate-700">{selectedUser.district}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400">{t.mobile}</p>
+                <p className="font-semibold text-slate-700">{selectedUser.mobile}</p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-sky-100 bg-sky-50 p-3 text-xs font-bold text-sky-800 text-center">
+              {t.readOnlyNotice}
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+};

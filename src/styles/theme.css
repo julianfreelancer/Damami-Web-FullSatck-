@@ -1,0 +1,50 @@
+/* Centralized Project Color System & Theme Tokens */
+
+:root {
+  /* Primary Theme Colors */
+  --primary: #0f4c5c;
+  --primary-hover: #0b3c49;
+  --primary-light: #f0f8fa;
+  --primary-border: rgba(15, 76, 92, 0.35);
+
+  /* Secondary Theme Colors */
+  --secondary: #315d70;
+  --secondary-hover: #244755;
+  --secondary-light: #f4efe2;
+
+  /* Surfaces & Backgrounds */
+  --bg-page: #f8fafc;
+  --bg-parchment: #fffdf7;
+  --bg-surface: #ffffff;
+
+  /* Typography */
+  --text-main: #0f4c5c;
+  --text-body: #1e3842;
+  --text-muted: #526e7a;
+
+  /* Status Colors */
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+}
+
+@theme {
+  --color-primary: #0f4c5c;
+  --color-primary-hover: #0b3c49;
+  --color-primary-light: #f0f8fa;
+
+  --color-secondary: #315d70;
+  --color-secondary-hover: #244755;
+
+  --color-page: #f8fafc;
+  --color-parchment: #fffdf7;
+  --color-surface: #ffffff;
+
+  --color-text-main: #0f4c5c;
+  --color-text-body: #1e3842;
+  --color-text-muted: #526e7a;
+
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+}

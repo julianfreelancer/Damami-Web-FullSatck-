@@ -1,0 +1,550 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from '@/lib/router';
+import {
+  Users,
+  CheckCircle2,
+  XCircle,
+  FileCheck,
+  IndianRupee,
+  UserCheck,
+ ChevronLeft,
+  ChevronRight,
+  Eye,
+  Edit3,
+  Trash2,
+  Search,
+} from 'lucide-react';
+
+import { adminApi } from '../../../api/admin.api';
+import { superAdminApi } from '../../../api/superAdmin.api';
+import type { UserRecord, DashboardStats } from '../../../types/user.types';
+import { StatCard } from '../../../components/common/StatCard';
+import { LoadingState } from '../../../components/common/LoadingState';
+import { UserFormModal } from '../components/UserFormModal';
+import { ConfirmDialog } from '../../../components/common/ConfirmDialog';
+import { Modal } from '../../../components/common/Modal';
+import { useLanguage } from '../../../contexts/LanguageContext';
+import { showAlert } from '../../../utils/alert';
+
+export const SuperAdminDashboardPage: React.FC = () => {
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [users, setUsers] = useState<UserRecord[]>([]);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const usersPerPage = 10;
+
+  // Modals
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
+  const [deletingUser, setDeletingUser] = useState<UserRecord | null>(null);
+  const [viewingUser, setViewingUser] = useState<UserRecord | null>(null);
+
+  const loadData = () => {
+    setLoading(true);
+
+    Promise.all([
+      adminApi.getDashboardStats(),
+      superAdminApi.getUsers(),
+    ]).then(([sData, uData]) => {
+      setStats(sData);
+      setUsers(uData);
+
+      // Data reload hone par first page
+      setCurrentPage(1);
+
+      setLoading(false);
+    });
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleCreateOrUpdate = async (formData: Partial<UserRecord>) => {
+    try {
+      showAlert.loading('सहेजा जा रहा है...', 'कृपया प्रतीक्षा करें');
+      if (editingUser) {
+        await superAdminApi.updateUser(editingUser.id, formData);
+        showAlert.close();
+        await showAlert.success(
+          'उपयोगकर्ता विवरण अपडेट हुआ (User Updated)',
+          `सदस्य "${formData.name}" का विवरण सफलतापूर्वक सहेज लिया गया है।`
+        );
+      } else {
+        await superAdminApi.createUser(formData);
+        showAlert.close();
+        await showAlert.success(
+          'उपयोगकर्ता सफलतापूर्वक जोड़ा गया (User Created)',
+          `नया सदस्य "${formData.name}" सफलतापूर्वक जोड़ दिया गया है।`
+        );
+      }
+
+      setEditingUser(null);
+      setIsFormOpen(false);
+      loadData();
+    } catch (err: any) {
+      showAlert.close();
+      await showAlert.error(
+        'त्रुटि (Error)',
+        err?.response?.data?.message || 'डेटा सहेजने में विफल।'
+      );
+    }
+  };
+
+  const handleDelete = async () => {
+    if (deletingUser) {
+      await superAdminApi.deleteUser(deletingUser.id);
+
+      setDeletingUser(null);
+
+      // Delete ke baad data reload hoga
+      loadData();
+    }
+  };
+
+  // =========================
+  // Filtering & Pagination Calculations
+  // =========================
+
+  const filteredUsers = users.filter((u) => {
+    const matchesSearch =
+      !search ||
+      u.name?.toLowerCase().includes(search.toLowerCase()) ||
+      u.regId?.toLowerCase().includes(search.toLowerCase()) ||
+      u.district?.toLowerCase().includes(search.toLowerCase()) ||
+      u.mobile?.includes(search);
+
+    const matchesStatus =
+      statusFilter === 'all' ||
+      u.paymentStatus === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  const totalUsers = filteredUsers.length;
+  const totalPages = Math.ceil(totalUsers / usersPerPage) || 1;
+  const startIndex = (currentPage - 1) * usersPerPage;
+  const endIndex = startIndex + usersPerPage;
+  const currentUsers = filteredUsers.slice(startIndex, endIndex);
+  const startUserNumber = totalUsers === 0 ? 0 : startIndex + 1;
+  const endUserNumber = Math.min(endIndex, totalUsers);
+
+  // Page change
+  const goToPage = (page: number) => {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+  };
+
+  const handleQuickVerifyPayment = async (u: UserRecord) => {
+    const confirmed = await showAlert.confirm(
+      'शुल्क सत्यापन (Verify Payment)',
+      `क्या आप सदस्य "${u.name}" (पंजीयन: ${u.regId}) का ₹500 शुल्क भुगतान सत्यापित करना चाहते हैं?`,
+      'हाँ, सत्यापित करें',
+      'रद्द करें',
+    );
+
+    if (confirmed) {
+      try {
+        showAlert.loading('सत्यापित किया जा रहा है...', 'कृपया प्रतीक्षा करें');
+        await superAdminApi.updateUserPaymentStatus(u.id, 'paid');
+        showAlert.close();
+        await showAlert.success(
+          'सत्यापन सफल (Verified)',
+          `सदस्य "${u.name}" का भुगतान सत्यापित हो गया है।`,
+        );
+        loadData();
+      } catch (err: any) {
+        showAlert.close();
+        await showAlert.error('त्रुटि', err?.response?.data?.message || 'सत्यापन विफल');
+      }
+    }
+  };
+
+  // Delete ke baad agar current page empty ho jaye
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [totalPages, currentPage]);
+
+  if (loading) return <LoadingState />;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-2xl font-black text-slate-900">
+            {t.dashboard}
+          </h2>
+
+          <p className="text-xs text-slate-500">
+            {t.superAdminDashboardSubtitle}
+          </p>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard
+          title={t.totalUsers}
+          value={stats?.totalUsers || 0}
+          icon={<Users size={22} />}
+          color="teal"
+        />
+
+        <StatCard
+          title={t.totalPaidUsers}
+          value={stats?.paidUsers || 0}
+          icon={<CheckCircle2 size={22} />}
+          color="emerald"
+        />
+
+        <StatCard
+          title={t.totalUnpaidUsers}
+          value={stats?.unpaidUsers || 0}
+          icon={<XCircle size={22} />}
+          color="amber"
+        />
+
+        <StatCard
+          title={t.totalCertificates}
+          value={stats?.certificatesDownloaded || 0}
+          icon={<FileCheck size={22} />}
+          color="cyan"
+        />
+
+        <StatCard
+          title={t.totalRevenue}
+          value={`₹ ${(stats?.totalRevenue ?? ((stats?.paidUsers || 0) * 500)).toLocaleString('en-IN')}`}
+          icon={<IndianRupee size={22} />}
+          color="emerald"
+        />
+
+        <StatCard
+          title={t.activeAdmins}
+          value={stats?.activeAdmins || 0}
+          icon={<UserCheck size={22} />}
+          color="rose"
+        />
+      </div>
+
+      {/* Users Table */}
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        {/* Table Header & Search/Filter */}
+        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
+          <div>
+            <h3 className="text-lg font-black text-slate-900">
+              {t.userListManagement}
+            </h3>
+            <p className="text-xs text-slate-500">{t.userListManagementSub}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder={t.searchPlaceholderUsers}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
+              />
+            </div>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-teal-600"
+            >
+              <option value="all">{t.allPaymentStatuses}</option>
+              <option value="paid">{t.paid}</option>
+              <option value="pending">{t.pending}</option>
+              <option value="unpaid">{t.unpaid}</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-300 bg-slate-100 text-xs font-extrabold uppercase text-slate-800">
+              <tr>
+                <th className="p-4">{t.regId}</th>
+                <th className="p-4">{t.name}</th>
+                <th className="p-4">{t.cityDistrict}</th>
+                <th className="p-4">{t.paymentStatus}</th>
+                <th className="p-4 text-right">{t.actions}</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-100 font-medium">
+              {currentUsers.length > 0 ? (
+                currentUsers.map((u) => (
+                  <tr
+                    key={u.id}
+                    className="transition hover:bg-slate-50/70"
+                  >
+                    <td className="p-4 font-bold text-teal-800 font-mono text-xs">
+                      {u.regId}
+                    </td>
+
+                    <td className="p-4">
+                      <div>
+                        <p className="font-bold text-slate-800">{u.name}</p>
+                        <p className="text-[11px] text-slate-500">{u.fatherName ? `${t.fatherName}: ${u.fatherName}` : ''}</p>
+                      </div>
+                    </td>
+
+                    <td className="p-4 text-slate-600 text-xs font-semibold">
+                      {u.district || '-'}
+                    </td>
+
+                    <td className="p-4">
+                      <div className="flex flex-col gap-1 items-start">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            u.paymentStatus === 'paid'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : u.paymentStatus === 'pending'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {u.paymentStatus === 'paid'
+                            ? t.paid
+                            : u.paymentStatus === 'pending'
+                            ? t.pending
+                            : t.unpaid}
+                        </span>
+                        {u.paymentStatus !== 'paid' && (
+                          <button
+                            type="button"
+                            onClick={() => handleQuickVerifyPayment(u)}
+                            className="text-[10px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2 py-0.5 rounded transition"
+                          >
+                            {t.verifyPayment}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="p-4 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/superadmin/users/${u.id}`)}
+                          title={t.viewDetails}
+                          className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-teal-700 hover:bg-teal-50 shadow-2xs transition"
+                        >
+                          <Eye size={15} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingUser(u);
+                            setIsFormOpen(true);
+                          }}
+                          title={t.edit}
+                          className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-sky-600 hover:bg-sky-50 shadow-2xs transition"
+                        >
+                          <Edit3 size={15} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setDeletingUser(u)}
+                          title={t.delete}
+                          className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-rose-600 hover:bg-rose-50 shadow-2xs transition"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="p-10 text-center text-sm font-semibold text-slate-500"
+                  >
+                    {t.noData}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        {totalUsers > 0 && (
+          <div className="flex flex-col gap-4 border-t border-slate-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            {/* Showing Text */}
+            <p className="text-sm font-medium text-slate-500">
+              Showing{' '}
+              <span className="font-bold text-slate-800">
+                {startUserNumber}
+              </span>{' '}
+              to{' '}
+              <span className="font-bold text-slate-800">
+                {endUserNumber}
+              </span>{' '}
+              of{' '}
+              <span className="font-bold text-slate-800">
+                {totalUsers}
+              </span>{' '}
+              users
+            </p>
+
+            {/* Pagination Controls */}
+            <div className="flex items-center justify-center gap-1.5">
+              {/* Previous */}
+              <button
+                onClick={() => goToPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Previous page"
+              >
+                <ChevronLeft size={17} />
+              </button>
+
+              {/* Page Numbers */}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (page) => (
+                  <button
+                    key={page}
+                    onClick={() => goToPage(page)}
+                    className={`grid h-9 min-w-9 place-items-center rounded-xl border px-2 text-sm font-bold transition ${
+                      currentPage === page
+                        ? 'border-teal-700 bg-teal-700 text-white shadow-sm'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )
+              )}
+
+              {/* Next */}
+              <button
+                onClick={() => goToPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Next page"
+              >
+                <ChevronRight size={17} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* User Form */}
+      <UserFormModal
+        isOpen={isFormOpen}
+        onClose={() => {
+          setIsFormOpen(false);
+          setEditingUser(null);
+        }}
+        onSubmit={handleCreateOrUpdate}
+        initialData={editingUser}
+      />
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        isOpen={Boolean(deletingUser)}
+        onClose={() => setDeletingUser(null)}
+        onConfirm={handleDelete}
+        title={t.deleteConfirmTitle}
+        message={t.deleteConfirmMessage.replace(
+          '{name}',
+          deletingUser?.name || ''
+        )}
+        confirmText={t.delete}
+      />
+
+      {/* View User */}
+      <Modal
+        isOpen={Boolean(viewingUser)}
+        onClose={() => setViewingUser(null)}
+        title={t.userDetailsTitle}
+        maxWidth="lg"
+      >
+        {viewingUser && (
+          <div className="space-y-4 text-sm">
+            <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div>
+                <p className="text-xs font-bold text-slate-400">
+                  {t.regId}
+                </p>
+                <p className="font-extrabold text-teal-800">
+                  {viewingUser.regId}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-slate-400">
+                  {t.name}
+                </p>
+                <p className="font-extrabold text-slate-800">
+                  {viewingUser.name}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-slate-400">
+                  {t.fatherName}
+                </p>
+                <p className="font-semibold text-slate-700">
+                  {viewingUser.fatherName}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-slate-400">
+                  {t.gotra}
+                </p>
+                <p className="font-semibold text-slate-700">
+                  {viewingUser.gotra}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-slate-400">
+                  {t.cityDistrict}
+                </p>
+                <p className="font-semibold text-slate-700">
+                  {viewingUser.district}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-slate-400">
+                  {t.mobile}
+                </p>
+                <p className="font-semibold text-slate-700">
+                  {viewingUser.mobile}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+};
