@@ -51,14 +51,25 @@ export default function PaymentPage() {
       }
     }
 
-    const targetId = user?.id || localApplicant?.id || localApplicant?.regId;
-    if (targetId) {
+    const hasToken = Boolean(localStorage.getItem('auth_token'));
+    const targetId = localApplicant?.id || localApplicant?.regId || user?.id;
+
+    if (hasToken && targetId) {
       userApi.getCurrentUser(targetId).then((res) => {
         if (res) {
           setUserData(res);
           localStorage.setItem('current_applicant_record', JSON.stringify(res));
         } else if (localApplicant) {
           setUserData(localApplicant);
+        }
+      });
+    } else if (localApplicant?.regId) {
+      setUserData(localApplicant);
+      userApi.lookupMember(localApplicant.regId).then((results) => {
+        if (results && results.length > 0) {
+          const matched = results.find((r) => r.id === localApplicant?.id) || results[0];
+          setUserData(matched);
+          localStorage.setItem('current_applicant_record', JSON.stringify(matched));
         }
       });
     } else if (localApplicant) {
@@ -158,7 +169,10 @@ export default function PaymentPage() {
       setSearchResults(results);
       if (results.length === 1) {
         const single = results[0];
-        const full = (await userApi.getCurrentUser(single.id)) || (single as UserRecord);
+        const hasToken = Boolean(localStorage.getItem('auth_token'));
+        const full = hasToken
+          ? (await userApi.getCurrentUser(single.id)) || (single as UserRecord)
+          : (single as UserRecord);
         if (full) {
           setUserData(full);
           localStorage.setItem('current_applicant_record', JSON.stringify(full));
@@ -177,7 +191,10 @@ export default function PaymentPage() {
   const handleSelectMember = async (member: any) => {
     try {
       showAlert.loading('विवरण लोड हो रहा है...', 'कृपया प्रतीक्षा करें');
-      const full = (await userApi.getCurrentUser(member.id)) || (member as UserRecord);
+      const hasToken = Boolean(localStorage.getItem('auth_token'));
+      const full = hasToken
+        ? (await userApi.getCurrentUser(member.id)) || (member as UserRecord)
+        : (member as UserRecord);
       showAlert.close();
       if (full) {
         setUserData(full);

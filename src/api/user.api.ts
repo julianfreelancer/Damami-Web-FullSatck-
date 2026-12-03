@@ -4,14 +4,13 @@ import type { UserRecord } from '../types/user.types';
 export const userApi = {
   getCurrentUser: async (id?: string): Promise<UserRecord | null> => {
     try {
-      const endpoint = id ? `/users/${id}` : '/users/me';
+      const endpoint = id ? `/users/${encodeURIComponent(id)}` : '/users/me';
       const res = await axiosInstance.get(endpoint);
       if (res.data && res.data.data) {
         return res.data.data;
       }
       return null;
-    } catch (err: any) {
-      console.error('Failed to fetch user:', err);
+    } catch {
       return null;
     }
   },
