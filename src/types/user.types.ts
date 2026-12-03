@@ -31,6 +31,7 @@ export interface UserRecord {
   status: 'active' | 'pending' | 'inactive';
   paymentStatus: 'paid' | 'unpaid' | 'pending';
   certificateDownloaded: boolean;
+  certificateDownloadCount?: number;
   registrationDate: string;
   familyMembers: FamilyMember[];
   place?: string;

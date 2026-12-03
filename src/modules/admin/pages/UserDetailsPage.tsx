@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from '@/lib/router';
 import {
   ArrowLeft,
@@ -25,8 +25,13 @@ import {
   ShieldCheck,
   ShieldAlert,
   AlertCircle,
+  Download,
+  LockKeyhole,
+  Award,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useLanguage } from '../../../contexts/LanguageContext';
 import { hasPermission } from '../../../permissions/permission.utils';
 import { adminApi } from '../../../api/admin.api';
 import { superAdminApi } from '../../../api/superAdmin.api';
@@ -36,6 +41,9 @@ import { showAlert } from '../../../utils/alert';
 import { sanitizeMobile, sanitizeAge, sanitizeDigits, sanitizeEmail, sanitizeText } from '../../../utils/sanitize';
 import { updateUserZodSchema } from '../../../schemas/user.schema';
 import { memberZodSchema } from '../../../schemas/form.schema';
+import { CertificateCard } from '../../../components/certificate/CertificateCard';
+import { CertificatePreviewModal } from '../../../components/certificate/CertificatePreviewModal';
+import { buildCertificateData, executeCertificateDownload } from '../../../utils/certificateDownload';
 
 /* -------------------------------------------------------------------------- */
 /*                               Detail Item                                  */
@@ -137,12 +145,16 @@ export const UserDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { role, permissions } = useAuth();
+  const { t } = useLanguage();
 
   const [user, setUser] = useState<UserRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [downloadingCert, setDownloadingCert] = useState(false);
+  const [isCertModalOpen, setIsCertModalOpen] = useState(false);
+  const hiddenCertRef = useRef<HTMLDivElement>(null);
 
   // Permission logic
   const canUpdate = role === 'SUPERADMIN' || hasPermission(role, permissions, 'updateUser');
@@ -451,6 +463,44 @@ export const UserDetailsPage: React.FC = () => {
 
   const isPaid = (isEditing ? formData.paymentStatus : user.paymentStatus)?.toLowerCase() === 'paid';
   const isActive = (isEditing ? formData.status : user.status)?.toLowerCase() === 'active';
+  const certData = buildCertificateData(user);
+
+  const handleCertRecorded = (newCount?: number) => {
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            certificateDownloaded: true,
+            certificateDownloadCount: newCount ?? (prev.certificateDownloadCount || 0) + 1,
+          }
+        : prev,
+    );
+    setFormData((prev) => ({ ...prev, certificateDownloaded: true }));
+  };
+
+  const handleDirectCertificateDownload = async () => {
+    if (!user) return;
+    if (!isPaid) {
+      showAlert.warning(
+        'Payment Verification Required (भुगतान सत्यापन लंबित)',
+        'Certificate can only be downloaded after the membership fee payment is verified as Paid.',
+      );
+      return;
+    }
+    if (!hiddenCertRef.current || downloadingCert) return;
+
+    setDownloadingCert(true);
+    try {
+      await executeCertificateDownload({
+        element: hiddenCertRef.current,
+        targetId: user.id || user.regId,
+        registrationId: certData.registration,
+        onRecorded: handleCertRecorded,
+      });
+    } finally {
+      setDownloadingCert(false);
+    }
+  };
 
   return (
     <div className="space-y-6 pb-12">
@@ -505,6 +555,32 @@ export const UserDetailsPage: React.FC = () => {
                 : userRole === 'ADMIN'
                 ? 'Remove Admin Role (एडमिन पद हटाएं)'
                 : 'Promote to Admin (एडमिन बनाएं)'}
+            </button>
+          )}
+
+          {/* Certificate Download Action Button */}
+          {!isEditing && (
+            <button
+              type="button"
+              disabled={downloadingCert}
+              onClick={handleDirectCertificateDownload}
+              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold transition disabled:opacity-60 ${
+                isPaid
+                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700'
+                  : 'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+              }`}
+              title={
+                isPaid
+                  ? 'Download Membership Certificate PDF'
+                  : 'Certificate download unlocks after payment is Paid'
+              }
+            >
+              {isPaid ? <Download size={16} /> : <LockKeyhole size={16} />}
+              {downloadingCert
+                ? t.downloading
+                : isPaid
+                  ? 'Download Certificate'
+                  : 'Certificate Locked'}
             </button>
           )}
 
@@ -575,9 +651,19 @@ export const UserDetailsPage: React.FC = () => {
                   <p className="text-xs text-teal-200 font-medium">Certificate</p>
                   <p className="mt-1 text-xs font-black">
                     {(isEditing ? formData.certificateDownloaded : user.certificateDownloaded)
-                      ? 'Downloaded'
+                      ? `Downloaded${user.certificateDownloadCount ? ` (${user.certificateDownloadCount}x)` : ''}`
                       : 'Not Downloaded'}
                   </p>
+                  {!isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => setIsCertModalOpen(true)}
+                      className="mt-2 inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-white/25 transition"
+                    >
+                      <Eye size={12} />
+                      {isPaid ? 'Preview / Download' : 'View Status'}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -738,6 +824,37 @@ export const UserDetailsPage: React.FC = () => {
             icon={CreditCard}
             title="Registration & Payment Details"
             description="System registration metadata, status and fee tracking"
+            action={
+              !isEditing && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsCertModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100 transition"
+                  >
+                    <Award size={15} className="text-teal-700" />
+                    Preview Certificate
+                  </button>
+                  <button
+                    type="button"
+                    disabled={downloadingCert}
+                    onClick={handleDirectCertificateDownload}
+                    className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-extrabold transition disabled:opacity-60 ${
+                      isPaid
+                        ? 'bg-teal-700 text-white shadow-xs hover:bg-teal-800'
+                        : 'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                    }`}
+                  >
+                    {isPaid ? <Download size={15} /> : <LockKeyhole size={15} />}
+                    {downloadingCert
+                      ? t.downloading
+                      : isPaid
+                        ? 'Download PDF'
+                        : 'Locked (Unpaid)'}
+                  </button>
+                </div>
+              )
+            }
           />
 
           {!isEditing ? (
@@ -1173,6 +1290,31 @@ export const UserDetailsPage: React.FC = () => {
           </div>
         )}
       </form>
+
+      {/* Offscreen certificate template for 1-click PDF download */}
+      {isPaid && (
+        <div
+          className="fixed -left-[10000px] top-0 w-[1123px] pointer-events-none"
+          aria-hidden="true"
+        >
+          <CertificateCard
+            certificateRef={hiddenCertRef}
+            data={certData}
+            t={t}
+          />
+        </div>
+      )}
+
+      {/* Certificate Preview & Download Modal */}
+      <CertificatePreviewModal
+        isOpen={isCertModalOpen}
+        onClose={() => setIsCertModalOpen(false)}
+        certData={certData}
+        targetId={user.id || user.regId}
+        isPaid={isPaid}
+        paymentStatus={user.paymentStatus}
+        onDownloaded={handleCertRecorded}
+      />
     </div>
   );
 };

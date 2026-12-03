@@ -15,16 +15,15 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useNavigate } from '@/lib/router';
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useAuth } from "../contexts/AuthContext";
 import { userApi } from "../api/user.api";
-import { certificateApi } from "../api/certificate.api";
 import { showAlert } from "../utils/alert";
 import type { UserRecord } from "../types/user.types";
 import { sanitizeAlphanumeric } from "../utils/sanitize";
 import { paymentUtrSchema } from "../schemas/user.schema";
+import { CertificateCard } from "../components/certificate/CertificateCard";
+import { buildCertificateData, executeCertificateDownload } from "../utils/certificateDownload";
 
 export default function PaymentPage() {
   const navigate = useNavigate();
@@ -74,18 +73,11 @@ export default function PaymentPage() {
   const isPaid = userData?.paymentStatus === 'paid';
   const isPending = userData?.paymentStatus === 'pending';
 
-  const certData = {
+  const certData = buildCertificateData({
+    ...userData,
     name: userData?.name || user?.name || '',
-    father: userData?.fatherName || '',
-    caste: userData?.caste || 'दमामी',
-    gotra: userData?.gotra || '',
-    village: userData?.village || '',
-    tehsil: userData?.tehsil || '',
-    district: userData?.district || '',
-    registration: userData?.regId || '',
     place: userData?.place || userData?.village || '',
-    date: userData?.registrationDate || new Date().toISOString().split('T')[0],
-  };
+  });
 
   const handleCompletePayment = async () => {
     // Validate UTR / Transaction ID using Zod schema
@@ -136,102 +128,13 @@ export default function PaymentPage() {
     if (!certificateRef.current || downloading) return;
 
     const targetId = user?.id || userData?.id || userData?.regId;
-
-    // Check backend authorization
-    if (targetId) {
-      try {
-        const check = await certificateApi.checkEligibility(targetId);
-        if (check && !check.eligible) {
-          showAlert.warning(
-            'सत्यापन लंबित (Verification Pending)',
-            check.reason || 'प्रमाण-पत्र डाउनलोड करने के लिए सुपर एडमिन द्वारा भुगतान सत्यापन आवश्यक है।',
-          );
-          return;
-        }
-      } catch {
-        // Fallback
-      }
-    }
-
     setDownloading(true);
-    showAlert.loading('प्रमाण-पत्र तैयार किया जा रहा है...', 'कृपया प्रतीक्षा करें, उच्च गुणवत्ता (High Resolution) PDF बनाई जा रही है।');
-    const element = certificateRef.current;
-
     try {
-      // Primary High-Resolution Canvas Rendering
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: "#ffffff",
-        logging: false,
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: element.scrollWidth,
-        windowHeight: element.scrollHeight,
+      await executeCertificateDownload({
+        element: certificateRef.current,
+        targetId,
+        registrationId: certData.registration,
       });
-
-      const imgData = canvas.toDataURL("image/png");
-
-      const pdf = new jsPDF({
-        orientation: "landscape",
-        unit: "mm",
-        format: "a4",
-        compress: true,
-      });
-
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
-      pdf.save(`MP-Damami-Samaj-Certificate-${certData.registration.replace(/\//g, '-')}.pdf`);
-
-      if (user?.id) {
-        try {
-          await certificateApi.downloadCertificate(user.id);
-        } catch {
-          // Non-blocking
-        }
-      }
-
-      showAlert.close();
-      await showAlert.success(
-        'प्रमाण-पत्र डाउनलोड सफल (Download Completed)!',
-        'आपका सदस्यता पंजीयन प्रमाण-पत्र आपके डिवाइस पर सहेज लिया गया है।',
-      );
-    } catch (primaryError) {
-      console.warn("Primary PDF generation failed, attempting standard fallback:", primaryError);
-
-      try {
-        const fallbackCanvas = await html2canvas(element, {
-          scale: 1.5,
-          backgroundColor: "#ffffff",
-          logging: false,
-        });
-
-        const fallbackImgData = fallbackCanvas.toDataURL("image/png");
-        const fallbackPdf = new jsPDF({
-          orientation: "landscape",
-          unit: "mm",
-          format: "a4",
-        });
-
-        const pageWidth = fallbackPdf.internal.pageSize.getWidth();
-        const pageHeight = fallbackPdf.internal.pageSize.getHeight();
-
-        fallbackPdf.addImage(fallbackImgData, "PNG", 0, 0, pageWidth, pageHeight);
-        fallbackPdf.save(`MP-Damami-Samaj-Certificate-${certData.registration.replace(/\//g, '-')}.pdf`);
-
-        showAlert.close();
-        await showAlert.success(
-          'प्रमाण-पत्र डाउनलोड सफल (Download Completed)!',
-          'आपका सदस्यता पंजीयन प्रमाण-पत्र सहेज लिया गया है।',
-        );
-      } catch (fallbackError) {
-        console.error("All PDF generation attempts failed:", fallbackError);
-        showAlert.close();
-        showAlert.error('डाउनलोड में त्रुटि हुई', 'कृपया पृष्ठ को पुनः लोड करके पुनः प्रयास करें।');
-      }
     } finally {
       setDownloading(false);
     }
@@ -603,37 +506,11 @@ export default function PaymentPage() {
                   }`}
               >
                 {/* Actual Certificate */}
-                <div
-                  ref={certificateRef}
-                  className="certificate relative mx-auto w-full overflow-hidden bg-white shadow-md"
-                  style={{
-                    aspectRatio: "1.414 / 1",
-                    maxWidth: "1123px",
-                  }}
-                >
-                  {/* Outer Frame */}
-                  <div className="pointer-events-none absolute inset-0 z-20 border-[1px] border-slate-300" />
-
-                  {/* Inner Frame */}
-                  <div className="pointer-events-none absolute inset-[8px] z-20 border border-primary/30 sm:inset-[12px]" />
-
-                  {/* Corner Decoration */}
-                  <div className="pointer-events-none absolute left-[14px] top-[14px] z-30 h-8 w-8 border-l-2 border-t-2 border-primary/60 sm:left-[20px] sm:top-[20px] sm:h-10 sm:w-10" />
-
-                  <div className="pointer-events-none absolute right-[14px] top-[14px] z-30 h-8 w-8 border-r-2 border-t-2 border-primary/60 sm:right-[20px] sm:top-[20px] sm:h-10 sm:w-10" />
-
-                  <div className="pointer-events-none absolute bottom-[14px] left-[14px] z-30 h-8 w-8 border-b-2 border-l-2 border-primary/60 sm:bottom-[20px] sm:left-[20px] sm:h-10 sm:w-10" />
-
-                  <div className="pointer-events-none absolute bottom-[14px] right-[14px] z-30 h-8 w-8 border-b-2 border-r-2 border-primary/60 sm:bottom-[20px] sm:right-[20px] sm:h-10 sm:w-10" />
-
-                  {/* Certificate Content */}
-                  <div className="absolute inset-0">
-                    <CertificateContent
-                      data={certData}
-                      t={t}
-                    />
-                  </div>
-                </div>
+                <CertificateCard
+                  certificateRef={certificateRef}
+                  data={certData}
+                  t={t}
+                />
               </div>
             </div>
           </div>
@@ -666,167 +543,6 @@ export default function PaymentPage() {
           </button>
         </main>
       </div>
-    </div>
-  );
-}
-
-interface CertificateData {
-  name: string;
-  father: string;
-  caste: string;
-  gotra: string;
-  village: string;
-  tehsil: string;
-  district: string;
-  registration: string;
-  place: string;
-  date: string;
-}
-
-function CertificateContent({
-  data,
-  t,
-}: {
-  data: CertificateData;
-  t: ReturnType<typeof useLanguage>['t'];
-}) {
-  const d = data;
-
-  return (
-    <div className="relative flex h-full w-full flex-col justify-between p-6 sm:p-10 md:p-12 text-text-body bg-parchment">
-      {/* Outer Theme Double Border */}
-      <div className="pointer-events-none absolute inset-3 border-4 border-primary/80 rounded-sm" />
-      <div className="pointer-events-none absolute inset-5 border-2 border-primary" />
-      <div className="pointer-events-none absolute inset-7 border border-primary/40" />
-
-      {/* Decorative Corner Ornaments */}
-      <div className="pointer-events-none absolute left-5 top-5 h-12 w-12 border-b-2 border-r-2 border-primary" />
-      <div className="pointer-events-none absolute right-5 top-5 h-12 w-12 border-b-2 border-l-2 border-primary" />
-      <div className="pointer-events-none absolute bottom-5 left-5 h-12 w-12 border-t-2 border-r-2 border-primary" />
-      <div className="pointer-events-none absolute bottom-5 right-5 h-12 w-12 border-t-2 border-l-2 border-primary" />
-
-      {/* Watermark Emblem Background */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.04]">
-        <Award size={380} className="text-primary" />
-      </div>
-
-      {/* HEADER SECTION */}
-      <header className="relative z-10 text-center">
-        <div className="mx-auto mb-2 flex items-center justify-center gap-3">
-          <div className="h-px w-16 bg-primary/60" />
-          <Award size={32} className="text-primary" />
-          <div className="h-px w-16 bg-primary/60" />
-        </div>
-
-        <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-wide text-primary drop-shadow-2xs">
-          {t.certificateOrgName}
-        </h1>
-
-        <div className="mx-auto my-3 flex max-w-md items-center justify-center gap-2">
-          <div className="h-0.5 flex-1 bg-gradient-to-r from-transparent via-primary/50 to-primary" />
-          <span className="text-sm font-bold text-primary">❖</span>
-          <div className="h-0.5 flex-1 bg-gradient-to-l from-transparent via-primary/50 to-primary" />
-        </div>
-
-        <h2 className="text-lg sm:text-2xl md:text-3xl font-black text-primary tracking-tight">
-          {t.certificateDocHeading}
-        </h2>
-      </header>
-
-      {/* BODY CONTENT */}
-      <main className="relative z-10 my-auto py-4 px-2 sm:px-8 text-center text-sm sm:text-lg md:text-xl leading-relaxed text-text-body font-medium">
-        <div className="space-y-3 max-w-4xl mx-auto">
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <span>{t.certHonorable}</span>
-            <strong className="font-extrabold text-primary border-b-2 border-primary/40 px-2 py-0.5">
-              {d.name}
-            </strong>
-
-            <span>{t.certFatherOf}</span>
-            <strong className="font-extrabold text-primary border-b-2 border-primary/40 px-2 py-0.5">
-              {d.father}
-            </strong>
-          </p>
-
-          <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <span>{t.certCaste}</span>
-            <strong className="font-bold text-text-body border-b border-primary/30 px-2">
-              {d.caste}
-            </strong>
-
-            <span>{t.certGotra}</span>
-            <strong className="font-bold text-text-body border-b border-primary/30 px-2">
-              {d.gotra}
-            </strong>
-
-            <span>{t.certResidentOf}</span>
-            <strong className="font-bold text-text-body border-b border-primary/30 px-2">
-              {d.village}
-            </strong>
-
-            <span>{t.certTehsil}</span>
-            <strong className="font-bold text-text-body border-b border-primary/30 px-2">
-              {d.tehsil}
-            </strong>
-          </p>
-
-          <p className="flex flex-wrap items-center justify-center gap-x-2">
-            <span>{t.certDistrict}</span>
-            <strong className="font-bold text-text-body border-b border-primary/30 px-2">
-              {d.district}
-            </strong>
-            <span>{t.certStateSuffix}</span>
-          </p>
-
-          <p className="pt-2 text-xs sm:text-base md:text-lg text-text-body">
-            {t.certGrantText}
-          </p>
-
-          <p className="pt-1 text-sm sm:text-lg font-bold text-primary">
-            <span>{t.certRegNoLabel}</span>{" "}
-            <span className="font-extrabold tracking-wider bg-parchment text-primary px-3 py-1 rounded-md border border-primary/30">
-              {d.registration}
-            </span>
-          </p>
-        </div>
-      </main>
-
-      {/* FOOTER & SIGNATURES */}
-      <footer className="relative z-10 pt-2 border-t border-primary/20">
-        <div className="flex items-end justify-between px-2 sm:px-8">
-          {/* Place & Date */}
-          <div className="text-left text-xs sm:text-sm font-semibold text-text-body space-y-1">
-            <p>
-              <span className="font-bold text-primary">{t.certPlaceLabel}</span> {d.place}
-            </p>
-            <p>
-              <span className="font-bold text-primary">{t.certDateLabel}</span> {d.date}
-            </p>
-          </div>
-
-          {/* Center Official Seal */}
-          <div className="hidden sm:flex flex-col items-center">
-            <div className="h-16 w-16 rounded-full border-2 border-dashed border-primary/80 bg-primary/5 flex items-center justify-center text-primary shadow-2xs">
-              <Award size={28} />
-            </div>
-            <span className="mt-1 text-[10px] font-black uppercase tracking-wider text-primary">
-              {t.certOfficialStamp}
-            </span>
-          </div>
-
-          {/* Officers Signatures */}
-          <div className="flex items-center gap-8 sm:gap-16 text-center text-xs sm:text-sm font-black text-primary">
-            <div>
-              <div className="h-8 border-b border-primary/40 mb-1" />
-              <p>{t.certSecretary}</p>
-            </div>
-            <div>
-              <div className="h-8 border-b border-primary/40 mb-1" />
-              <p>{t.certPresident}</p>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

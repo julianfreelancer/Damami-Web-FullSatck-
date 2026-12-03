@@ -132,14 +132,23 @@ export const getAdminCertificates = async (
 ): Promise<void> => {
   const paidUsers = await User.find({ paymentStatus: "paid" })
     .sort({ updatedAt: -1 })
-    .select("regId name district updatedAt certificateDownloadCount")
+    .select(
+      "regId name fatherName caste gotra village tehsil district place registrationDate updatedAt certificateDownloadCount",
+    )
     .lean();
 
   const certificates = paidUsers.map((u) => ({
     id: u._id.toString(),
     regId: u.regId || `MDS/2026/00100`,
     userName: u.name,
+    fatherName: u.fatherName || "",
+    caste: u.caste || "दमामी",
+    gotra: u.gotra || "",
+    village: u.village || "",
+    tehsil: u.tehsil || "",
     district: u.district || "म.प्र.",
+    place: u.place || u.village || "",
+    registrationDate: u.registrationDate || "",
     issuedDate: u.updatedAt
       ? new Date(u.updatedAt).toISOString().split("T")[0]
       : new Date().toISOString().split("T")[0],

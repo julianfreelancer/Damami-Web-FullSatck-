@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { FileCheck, Shield } from 'lucide-react';
+import { Download, FileCheck, Shield } from 'lucide-react';
 import { certificateApi, type CertificateRecord } from '../../../api/certificate.api';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
 import { useLanguage } from '../../../contexts/LanguageContext';
+import { CertificatePreviewModal } from '../../../components/certificate/CertificatePreviewModal';
+import { buildCertificateData } from '../../../utils/certificateDownload';
 
 export const AdminCertificatesPage: React.FC = () => {
   const { t } = useLanguage();
   const [certs, setCerts] = useState<CertificateRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedCert, setSelectedCert] = useState<CertificateRecord | null>(null);
 
   useEffect(() => {
     certificateApi.getCertificates().then((res) => {
@@ -45,6 +48,7 @@ export const AdminCertificatesPage: React.FC = () => {
                   <th className="p-4">{t.cityDistrict}</th>
                   <th className="p-4">{t.issuedDate}</th>
                   <th className="p-4 text-center">{t.downloadsCount}</th>
+                  <th className="p-4 text-right">{t.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
@@ -59,12 +63,42 @@ export const AdminCertificatesPage: React.FC = () => {
                         <FileCheck size={14} /> {c.downloadCount} {t.downloadsTimes}
                       </span>
                     </td>
+                    <td className="p-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCert(c)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-teal-800 transition"
+                      >
+                        <Download size={14} />
+                        {t.downloadCertificate}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
+      )}
+
+      {selectedCert && (
+        <CertificatePreviewModal
+          isOpen={Boolean(selectedCert)}
+          onClose={() => setSelectedCert(null)}
+          certData={buildCertificateData(selectedCert)}
+          targetId={selectedCert.id}
+          isPaid={true}
+          paymentStatus="paid"
+          onDownloaded={(newCount) => {
+            setCerts((prev) =>
+              prev.map((item) =>
+                item.id === selectedCert.id
+                  ? { ...item, downloadCount: newCount ?? item.downloadCount + 1 }
+                  : item,
+              ),
+            );
+          }}
+        />
       )}
     </div>
   );

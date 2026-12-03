@@ -4,7 +4,14 @@ export interface CertificateRecord {
   id: string;
   regId: string;
   userName: string;
+  fatherName?: string;
+  caste?: string;
+  gotra?: string;
+  village?: string;
+  tehsil?: string;
   district: string;
+  place?: string;
+  registrationDate?: string;
   issuedDate: string;
   downloadCount: number;
 }
