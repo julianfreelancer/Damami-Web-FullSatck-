@@ -6,7 +6,7 @@ import { ResponseBuilder } from "./response";
 import type { Request, RequestHandler } from "./types";
 
 type RouteContext = {
-  params?: Promise<Record<string, string | string[] | undefined>>;
+  params: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const flattenParams = (
@@ -30,13 +30,13 @@ const flattenParams = (
  */
 export const route =
   (...handlers: RequestHandler[]) =>
-  async (request: NextRequest, context: RouteContext = {}) => {
+  async (request: NextRequest, context: RouteContext) => {
     const res = new ResponseBuilder();
     let req: Request | undefined;
 
     try {
       await connectDB();
-      req = await buildRequest(request, flattenParams(await context.params));
+      req = await buildRequest(request, flattenParams(await context?.params));
 
       for (const handler of handlers) {
         let nextCalled = false;
