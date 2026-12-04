@@ -70,6 +70,8 @@ export const hi: Translations = {
   totalCertificates: 'डाउनलोड किए गए प्रमाण-पत्र',
   totalRevenue: 'कुल एकत्रित शुल्क',
   activeAdmins: 'सक्रिय एडमिन खाते',
+  adminPortalAccess: 'सक्रिय पोर्टल प्रशासक',
+  overviewBadge: 'पोर्टल अवलोकन',
   pendingApplications: 'लंबित आवेदन',
   recentMembers: 'हालिया पंजीकृत सदस्य',
   recentMembersDesc: 'हालिया पंजीयन गतिविधि एवं विवरण',

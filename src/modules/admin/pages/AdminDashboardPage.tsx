@@ -39,6 +39,12 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (loading) return <LoadingState />;
 
+  const totalUsersCount = stats?.totalUsers || 0;
+  const paidUsersCount = stats?.paidUsers || 0;
+  const unpaidUsersCount = stats?.unpaidUsers || 0;
+  const paidPercent = totalUsersCount > 0 ? Math.round((paidUsersCount / totalUsersCount) * 100) : 0;
+  const unpaidPercent = totalUsersCount > 0 ? Math.round((unpaidUsersCount / totalUsersCount) * 100) : 0;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 py-3 text-sky-900 text-xs font-extrabold shadow-2xs">
@@ -55,27 +61,37 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title={t.totalUsers}
-          value={stats?.totalUsers || 0}
-          icon={<Users size={22} />}
-          color="teal"
+          value={totalUsersCount}
+          icon={<Users size={20} />}
+          color="primary"
+          badge={`${totalUsersCount} ${t.familiesCount}`}
+          description={t.totalRegisteredUsers}
         />
         <StatCard
           title={t.totalPaidUsers}
-          value={stats?.paidUsers || 0}
-          icon={<CheckCircle2 size={22} />}
+          value={paidUsersCount}
+          icon={<CheckCircle2 size={20} />}
           color="emerald"
+          badge={`${paidPercent}%`}
+          progress={paidPercent}
+          description={t.verifiedPaidMembers}
         />
         <StatCard
           title={t.totalUnpaidUsers}
-          value={stats?.unpaidUsers || 0}
-          icon={<XCircle size={22} />}
+          value={unpaidUsersCount}
+          icon={<XCircle size={20} />}
           color="amber"
+          badge={`${unpaidPercent}%`}
+          progress={unpaidPercent}
+          description={t.pendingFeeDesc}
         />
         <StatCard
           title={t.totalRevenue}
-          value={`₹ ${((stats?.paidUsers || 0) * 500).toLocaleString('en-IN')}`}
-          icon={<IndianRupee size={22} />}
-          color="emerald"
+          value={`₹ ${((paidUsersCount) * 500).toLocaleString('en-IN')}`}
+          icon={<IndianRupee size={20} />}
+          color="indigo"
+          badge={t.paid}
+          description={t.familiesCountByFee.replace('{count}', String(paidUsersCount))}
         />
       </div>
 

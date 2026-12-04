@@ -7,18 +7,22 @@ import {
   FileCheck,
   IndianRupee,
   UserCheck,
- ChevronLeft,
+  ChevronLeft,
   ChevronRight,
   Eye,
   Edit3,
   Trash2,
   Search,
+  ShieldCheck,
+  UserPlus,
+  RotateCcw,
+  BarChart3,
 } from 'lucide-react';
 
 import { adminApi } from '../../../api/admin.api';
 import { superAdminApi } from '../../../api/superAdmin.api';
 import type { UserRecord, DashboardStats } from '../../../types/user.types';
-import { StatCard } from '../../../components/common/StatCard';
+import { StatCard, type StatCardColor } from '../../../components/common/StatCard';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { UserFormModal } from '../components/UserFormModal';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog';
@@ -176,64 +180,162 @@ export const SuperAdminDashboardPage: React.FC = () => {
 
   if (loading) return <LoadingState />;
 
+  const totalUsersCount = stats?.totalUsers || 0;
+  const paidUsersCount = stats?.paidUsers || 0;
+  const unpaidUsersCount = stats?.unpaidUsers || 0;
+  const certCount = stats?.certificatesDownloaded || 0;
+  const revenueAmount = stats?.totalRevenue ?? paidUsersCount * 500;
+
+  const paidPercent = totalUsersCount > 0 ? Math.round((paidUsersCount / totalUsersCount) * 100) : 0;
+  const unpaidPercent = totalUsersCount > 0 ? Math.round((unpaidUsersCount / totalUsersCount) * 100) : 0;
+  const certPercent = paidUsersCount > 0 ? Math.round((certCount / paidUsersCount) * 100) : 0;
+
+  const statCards: Array<{
+    key: string;
+    title: string;
+    value: string | number;
+    icon: React.ReactNode;
+    color: StatCardColor;
+    badge?: string;
+    progress?: number;
+    description: string;
+    to: string;
+  }> = [
+    {
+      key: 'total-users',
+      title: t.totalUsers,
+      value: totalUsersCount,
+      icon: <Users size={20} />,
+      color: 'primary',
+      badge: `${totalUsersCount} ${t.familiesCount}`,
+      description: t.totalRegisteredUsers,
+      to: '/superadmin/users',
+    },
+    {
+      key: 'paid-users',
+      title: t.totalPaidUsers,
+      value: paidUsersCount,
+      icon: <CheckCircle2 size={20} />,
+      color: 'emerald',
+      badge: `${paidPercent}%`,
+      progress: paidPercent,
+      description: t.verifiedPaidMembers,
+      to: '/superadmin/payments',
+    },
+    {
+      key: 'unpaid-users',
+      title: t.totalUnpaidUsers,
+      value: unpaidUsersCount,
+      icon: <XCircle size={20} />,
+      color: 'amber',
+      badge: `${unpaidPercent}%`,
+      progress: unpaidPercent,
+      description: t.pendingFeeDesc,
+      to: '/superadmin/payments',
+    },
+    {
+      key: 'certificates',
+      title: t.totalCertificates,
+      value: certCount,
+      icon: <FileCheck size={20} />,
+      color: 'cyan',
+      badge: `${certPercent}%`,
+      progress: certPercent,
+      description: t.digitallyReceived,
+      to: '/superadmin/certificates',
+    },
+    {
+      key: 'revenue',
+      title: t.totalRevenue,
+      value: `₹ ${revenueAmount.toLocaleString('en-IN')}`,
+      icon: <IndianRupee size={20} />,
+      color: 'indigo',
+      badge: t.paid,
+      description: t.familiesCountByFee.replace('{count}', String(paidUsersCount)),
+      to: '/superadmin/payments',
+    },
+    {
+      key: 'active-admins',
+      title: t.activeAdmins,
+      value: stats?.activeAdmins || 0,
+      icon: <UserCheck size={20} />,
+      color: 'rose',
+      badge: t.active,
+      description: t.adminPortalAccess,
+      to: '/superadmin/admins',
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h2 className="text-2xl font-black text-slate-900">
-            {t.dashboard}
-          </h2>
+      {/* Overview Header Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0f4c5c] via-[#135b6d] to-[#264b5b] p-5 text-white shadow-md sm:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-cyan-300/10 blur-2xl" />
 
-          <p className="text-xs text-slate-500">
-            {t.superAdminDashboardSubtitle}
-          </p>
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-teal-50 backdrop-blur-xs">
+              <ShieldCheck size={13} />
+              {t.overviewBadge} • {t.roleSuperAdmin}
+            </span>
+            <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
+              {t.dashboard}
+            </h2>
+            <p className="text-xs text-teal-100/90 sm:text-sm">
+              {t.superAdminDashboardSubtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={loadData}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
+            >
+              <RotateCcw size={14} />
+              {t.refreshData}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/superadmin/analytics')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
+            >
+              <BarChart3 size={14} />
+              {t.analytics}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEditingUser(null);
+                setIsFormOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-[#0f4c5c] shadow-sm transition hover:bg-teal-50"
+            >
+              <UserPlus size={14} />
+              {t.addUser}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Stats */}
+      {/* KPI Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          title={t.totalUsers}
-          value={stats?.totalUsers || 0}
-          icon={<Users size={22} />}
-          color="teal"
-        />
-
-        <StatCard
-          title={t.totalPaidUsers}
-          value={stats?.paidUsers || 0}
-          icon={<CheckCircle2 size={22} />}
-          color="emerald"
-        />
-
-        <StatCard
-          title={t.totalUnpaidUsers}
-          value={stats?.unpaidUsers || 0}
-          icon={<XCircle size={22} />}
-          color="amber"
-        />
-
-        <StatCard
-          title={t.totalCertificates}
-          value={stats?.certificatesDownloaded || 0}
-          icon={<FileCheck size={22} />}
-          color="cyan"
-        />
-
-        <StatCard
-          title={t.totalRevenue}
-          value={`₹ ${(stats?.totalRevenue ?? ((stats?.paidUsers || 0) * 500)).toLocaleString('en-IN')}`}
-          icon={<IndianRupee size={22} />}
-          color="emerald"
-        />
-
-        <StatCard
-          title={t.activeAdmins}
-          value={stats?.activeAdmins || 0}
-          icon={<UserCheck size={22} />}
-          color="rose"
-        />
+        {statCards.map((card) => (
+          <StatCard
+            key={card.key}
+            title={card.title}
+            value={card.value}
+            icon={card.icon}
+            color={card.color}
+            badge={card.badge}
+            progress={card.progress}
+            description={card.description}
+            onClick={() => navigate(card.to)}
+          />
+        ))}
       </div>
 
       {/* Users Table */}

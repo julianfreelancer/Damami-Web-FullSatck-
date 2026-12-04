@@ -68,6 +68,8 @@ export const en = {
   totalCertificates: 'Certificates Downloaded',
   totalRevenue: 'Total Revenue Collected',
   activeAdmins: 'Active Admin Accounts',
+  adminPortalAccess: 'Active portal administrators',
+  overviewBadge: 'Portal Overview',
   pendingApplications: 'Pending Applications',
   recentMembers: 'Recent Registered Members',
   recentMembersDesc: 'Details and recent registration activity',
