@@ -9,10 +9,12 @@ import {
   Download,
   FileText,
   LockKeyhole,
+  MapPin,
   Phone,
   RotateCcw,
   Search,
   UserCheck,
+  XCircle,
 } from 'lucide-react';
 import { userApi } from '../api/user.api';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -89,7 +91,7 @@ export default function CertificateLookupPage() {
 
   const handleDownload = async () => {
     if (!selectedMember || !certRef.current || downloading) return;
-    if (selectedMember.paymentStatus !== 'paid') return;
+    if (selectedMember.paymentStatus !== 'paid' || selectedMember.verificationStage !== 'VERIFIED') return;
 
     setDownloading(true);
     try {
@@ -119,7 +121,15 @@ export default function CertificateLookupPage() {
   const isPending = selectedMember?.paymentStatus === 'pending';
   const verificationStage = selectedMember?.verificationStage || 'TEHSIL_PENDING';
   const isFullyVerified = verificationStage === 'VERIFIED';
+  const isRejected = verificationStage === 'REJECTED';
   const certData = selectedMember ? buildCertificateData(selectedMember) : null;
+
+  const rejectionRemarks =
+    selectedMember?.tehsilVerification?.status === 'REJECTED'
+      ? selectedMember.tehsilVerification.remarks
+      : selectedMember?.districtVerification?.status === 'REJECTED'
+        ? selectedMember.districtVerification.remarks
+        : selectedMember?.superAdminVerification?.remarks;
 
   return (
     <div className="space-y-6 pb-10">
@@ -136,21 +146,23 @@ export default function CertificateLookupPage() {
       </div>
 
       {/* Hero Mobile Lookup Card */}
-      <div className="rounded-3xl border border-teal-200 bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 p-6 sm:p-8 text-white shadow-xl">
+      <div className="rounded-3xl border border-teal-200 bg-gradient-to-r from-[#0f4c5c] via-[#135b6d] to-[#244755] p-6 sm:p-8 text-white shadow-xl">
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold text-amber-200 backdrop-blur-md">
             <Award size={14} />
-            {isHi ? 'सदस्यता प्रमाण-पत्र पोर्टल' : 'Membership Certificate Portal'}
+            {isHi ? 'सदस्यता स्थिति एवं प्रमाण-पत्र पोर्टल' : 'Membership Status & Certificate Portal'}
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-black">
-            {isHi ? 'अपना प्रमाण-पत्र डाउनलोड करें' : 'Download Your Certificate'}
+            {isHi
+              ? 'आवेदन स्थिति जांचें व प्रमाण-पत्र डाउनलोड करें'
+              : 'Check Status & Download Certificate'}
           </h1>
 
           <p className="text-xs sm:text-sm text-teal-100 leading-relaxed">
             {isHi
-              ? 'पहले अपना पंजीकृत 10 अंकों का मोबाइल नंबर दर्ज करें। यदि आपका ₹500 शुल्क भुगतान सत्यापित है, तो आप तुरंत अपना प्रमाण-पत्र डाउनलोड कर सकते हैं; अन्यथा आप आगे भुगतान कर सकते हैं।'
-              : 'Enter your registered 10-digit mobile number first. If your ₹500 fee payment is verified, you can download your certificate immediately; otherwise you can proceed to complete payment.'}
+              ? 'अपना पंजीकृत 10 अंकों का मोबाइल नंबर दर्ज करें। यहाँ आप अपने आवेदन की सत्यापन स्थिति (तहसील → जिला → सुपर एडमिन) देख सकते हैं और सत्यापन व ₹500 शुल्क भुगतान पूर्ण होने पर प्रमाण-पत्र डाउनलोड कर सकते हैं।'
+              : 'Enter your registered 10-digit mobile number to track your Tehsil → District → Super Admin verification status and download your membership certificate once verified and paid.'}
           </p>
 
           <form onSubmit={handleLookup} className="pt-2">
@@ -209,29 +221,15 @@ export default function CertificateLookupPage() {
                 key={m.id}
                 type="button"
                 onClick={() => setSelectedMember(m)}
-                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left hover:border-teal-600 hover:bg-teal-50/40 transition"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left hover:border-teal-600 hover:bg-teal-50/40 transition"
               >
-                <div>
-                  <p className="text-sm font-extrabold text-slate-900">{m.name}</p>
-                  <p className="text-xs font-semibold text-slate-500 mt-0.5">
-                    {m.regId} • {m.district || '-'}
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold text-slate-900 truncate">{m.name}</p>
+                  <p className="text-xs font-semibold text-slate-500 mt-0.5 truncate">
+                    {m.regId} • {[m.tehsil, m.district].filter(Boolean).join(', ') || '-'}
                   </p>
                 </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-extrabold ${
-                    m.paymentStatus === 'paid'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : m.paymentStatus === 'pending'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-rose-100 text-rose-800'
-                  }`}
-                >
-                  {m.paymentStatus === 'paid'
-                    ? t.paid
-                    : m.paymentStatus === 'pending'
-                      ? t.pending
-                      : t.unpaid}
-                </span>
+                <VerificationStageBadge stage={m.verificationStage} compact />
               </button>
             ))}
           </div>
@@ -261,7 +259,7 @@ export default function CertificateLookupPage() {
             <button
               type="button"
               onClick={() => navigate('/form')}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-teal-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-teal-800 transition"
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-primary-hover transition"
             >
               <FileText size={14} />
               {isHi ? 'नया आवेदन फॉर्म भरें' : 'Fill Membership Form'}
@@ -273,11 +271,11 @@ export default function CertificateLookupPage() {
       {/* Selected Member Result */}
       {selectedMember && (
         <div className="space-y-6">
-          {/* Member Summary Card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+          {/* Member Summary + 4-Step Verification Status Card */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-700 text-white shadow-sm">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
                   <UserCheck size={22} />
                 </div>
                 <div>
@@ -285,13 +283,19 @@ export default function CertificateLookupPage() {
                   <p className="text-xs font-semibold text-slate-500">
                     {selectedMember.fatherName ? `${t.fatherName}: ${selectedMember.fatherName} • ` : ''}
                     Reg ID: <span className="font-bold text-teal-800">{selectedMember.regId || 'N/A'}</span>
-                    {selectedMember.district ? ` • ${selectedMember.district}` : ''}
+                  </p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
+                    <MapPin size={12} className="text-teal-700" />
+                    {[selectedMember.village, selectedMember.tehsil, selectedMember.district]
+                      .filter(Boolean)
+                      .join(', ') || '-'}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <VerificationStageBadge stage={selectedMember.verificationStage} />
+
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${
                     isPaid
@@ -306,53 +310,10 @@ export default function CertificateLookupPage() {
                       <CheckCircle2 size={14} />
                       {isHi ? 'भुगतान सत्यापित' : 'Payment Verified'}
                     </>
-                  ) : !isFullyVerified ? (
-            /* Awaiting Tehsil / District / Super Admin Verification */
-            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
-                <Clock size={28} />
-              </div>
-              <h3 className="text-lg font-black text-amber-950">
-                {verificationStage === 'REJECTED'
-                  ? isHi
-                    ? 'आवेदन सत्यापन अस्वीकृत किया गया'
-                    : 'Application Verification Rejected'
-                  : isHi
-                    ? 'बहु-स्तरीय सत्यापन प्रक्रियाधीन है'
-                    : 'Multi-Level Verification in Progress'}
-              </h3>
-              <p className="mx-auto max-w-xl text-xs sm:text-sm font-semibold text-amber-800 leading-relaxed">
-                {verificationStage === 'TEHSIL_PENDING'
-                  ? isHi
-                    ? 'आपका आवेदन वर्तमान में तहसील एडमिन के पास सत्यापन हेतु लंबित है। तहसील → जिला → सुपर एडमिन सत्यापन पूर्ण होने के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
-                    : 'Your application is awaiting Tehsil Admin verification. Certificate download unlocks after Tehsil → District → Super Admin approval.'
-                  : verificationStage === 'DISTRICT_PENDING'
-                    ? isHi
-                      ? 'तहसील सत्यापन पूर्ण हो चुका है। अब जिला एडमिन और फिर सुपर एडमिन सत्यापन के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
-                      : 'Tehsil verification is complete. Awaiting District Admin and Super Admin approval.'
-                    : verificationStage === 'SUPERADMIN_PENDING'
-                      ? isHi
-                        ? 'तहसील व जिला सत्यापन पूर्ण हो चुका है। अब सुपर एडमिन की अंतिम स्वीकृति प्रतीक्षित है।'
-                        : 'Tehsil and District verifications are complete. Awaiting final Super Admin approval.'
-                      : isHi
-                        ? 'आपका आवेदन अस्वीकृत कर दिया गया है। कृपया संबंधित एडमिन से संपर्क करें।'
-                        : 'Your application was rejected. Please contact the administrator for details.'}
-              </p>
-              {!isPaid && verificationStage !== 'REJECTED' && (
-                <button
-                  type="button"
-                  onClick={handleGoToPayment}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/20 hover:bg-primary-hover transition"
-                >
-                  <CreditCard size={18} />
-                  {isHi ? 'अभी ₹500 भुगतान करें' : 'Proceed to Pay ₹500'}
-                </button>
-              )}
-            </div>
-          ) : isPending ? (
+                  ) : isPending ? (
                     <>
                       <Clock size={14} />
-                      {isHi ? 'सत्यापन लंबित' : 'Verification Pending'}
+                      {isHi ? 'भुगतान लंबित' : 'Payment Pending'}
                     </>
                   ) : (
                     <>
@@ -372,7 +333,13 @@ export default function CertificateLookupPage() {
                 </button>
               </div>
             </div>
-            <div className="mt-5 border-t border-slate-100 pt-5">
+
+            <div className="border-t border-slate-100 pt-5">
+              <p className="mb-3 text-xs font-black uppercase tracking-wider text-slate-500">
+                {isHi
+                  ? 'आवेदन सत्यापन प्रगति (तहसील → जिला → सुपर एडमिन)'
+                  : 'Verification Progress (Tehsil → District → Super Admin)'}
+              </p>
               <VerificationTimeline user={selectedMember} />
             </div>
           </div>
@@ -407,6 +374,22 @@ export default function CertificateLookupPage() {
                 {downloading ? t.downloading : t.downloadCertificate}
               </button>
             </div>
+          ) : isRejected ? (
+            /* Rejected Notice */
+            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 sm:p-8 text-center space-y-3">
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-rose-100 text-rose-700">
+                <XCircle size={28} />
+              </div>
+              <h3 className="text-lg font-black text-rose-950">
+                {isHi ? 'आवेदन सत्यापन अस्वीकृत किया गया' : 'Application Verification Rejected'}
+              </h3>
+              <p className="mx-auto max-w-xl text-xs sm:text-sm font-semibold text-rose-800 leading-relaxed">
+                {rejectionRemarks ||
+                  (isHi
+                    ? 'आपका आवेदन सत्यापन के दौरान अस्वीकृत कर दिया गया है। अधिक जानकारी के लिए संबंधित तहसील या जिला एडमिन से संपर्क करें।'
+                    : 'Your application was rejected during verification. Please contact your Tehsil or District Admin for details.')}
+              </p>
+            </div>
           ) : !isFullyVerified ? (
             /* Awaiting Tehsil / District / Super Admin Verification */
             <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
@@ -414,32 +397,32 @@ export default function CertificateLookupPage() {
                 <Clock size={28} />
               </div>
               <h3 className="text-lg font-black text-amber-950">
-                {verificationStage === 'REJECTED'
+                {verificationStage === 'TEHSIL_PENDING'
                   ? isHi
-                    ? 'आवेदन सत्यापन अस्वीकृत किया गया'
-                    : 'Application Verification Rejected'
-                  : isHi
-                    ? 'बहु-स्तरीय सत्यापन प्रक्रियाधीन है'
-                    : 'Multi-Level Verification in Progress'}
+                    ? 'तहसील एडमिन सत्यापन प्रक्रियाधीन है'
+                    : 'Awaiting Tehsil Admin Verification'
+                  : verificationStage === 'DISTRICT_PENDING'
+                    ? isHi
+                      ? 'जिला एडमिन सत्यापन प्रक्रियाधीन है'
+                      : 'Awaiting District Admin Verification'
+                    : isHi
+                      ? 'सुपर एडमिन अंतिम स्वीकृति प्रक्रियाधीन है'
+                      : 'Awaiting Final Super Admin Approval'}
               </h3>
               <p className="mx-auto max-w-xl text-xs sm:text-sm font-semibold text-amber-800 leading-relaxed">
                 {verificationStage === 'TEHSIL_PENDING'
                   ? isHi
-                    ? 'आपका आवेदन वर्तमान में तहसील एडमिन के पास सत्यापन हेतु लंबित है। तहसील → जिला → सुपर एडमिन सत्यापन पूर्ण होने के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
-                    : 'Your application is awaiting Tehsil Admin verification. Certificate download unlocks after Tehsil → District → Super Admin approval.'
+                    ? 'आपका आवेदन वर्तमान में तहसील एडमिन के पास सत्यापन हेतु लंबित है। तहसील → जिला → सुपर एडमिन सत्यापन और शुल्क भुगतान पूर्ण होने के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
+                    : 'Your application is awaiting Tehsil Admin verification. Certificate download unlocks after Tehsil → District → Super Admin approval and payment.'
                   : verificationStage === 'DISTRICT_PENDING'
                     ? isHi
                       ? 'तहसील सत्यापन पूर्ण हो चुका है। अब जिला एडमिन और फिर सुपर एडमिन सत्यापन के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
                       : 'Tehsil verification is complete. Awaiting District Admin and Super Admin approval.'
-                    : verificationStage === 'SUPERADMIN_PENDING'
-                      ? isHi
-                        ? 'तहसील व जिला सत्यापन पूर्ण हो चुका है। अब सुपर एडमिन की अंतिम स्वीकृति प्रतीक्षित है।'
-                        : 'Tehsil and District verifications are complete. Awaiting final Super Admin approval.'
-                      : isHi
-                        ? 'आपका आवेदन अस्वीकृत कर दिया गया है। कृपया संबंधित एडमिन से संपर्क करें।'
-                        : 'Your application was rejected. Please contact the administrator for details.'}
+                    : isHi
+                      ? 'तहसील व जिला सत्यापन पूर्ण हो चुका है। अब सुपर एडमिन की अंतिम स्वीकृति प्रतीक्षित है।'
+                      : 'Tehsil and District verifications are complete. Awaiting final Super Admin approval.'}
               </p>
-              {!isPaid && verificationStage !== 'REJECTED' && (
+              {!isPaid && (
                 <button
                   type="button"
                   onClick={handleGoToPayment}
@@ -451,7 +434,7 @@ export default function CertificateLookupPage() {
               )}
             </div>
           ) : isPending ? (
-            /* Pending -> Verification Pending notice + Payment Status link */
+            /* Verified but Payment Pending */
             <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
                 <Clock size={28} />
@@ -461,8 +444,8 @@ export default function CertificateLookupPage() {
               </h3>
               <p className="mx-auto max-w-xl text-xs sm:text-sm font-semibold text-amber-800 leading-relaxed">
                 {isHi
-                  ? 'आपका भुगतान विवरण दर्ज किया जा चुका है और सुपर एडमिन द्वारा बैंक स्टेटमेंट से सत्यापन प्रक्रियाधीन है। सत्यापन पूर्ण होते ही आप अपना प्रमाण-पत्र डाउनलोड कर पाएंगे।'
-                  : 'Your payment proof has been submitted and is currently awaiting Super Admin verification. Once verified, you will be able to download your certificate.'}
+                  ? 'आपका आवेदन सत्यापित हो चुका है। भुगतान विवरण की सुपर एडमिन द्वारा जांच होते ही आप प्रमाण-पत्र डाउनलोड कर पाएंगे।'
+                  : 'Your application is verified. Once Super Admin confirms your payment proof, your certificate will unlock.'}
               </p>
               <button
                 type="button"
@@ -474,7 +457,7 @@ export default function CertificateLookupPage() {
               </button>
             </div>
           ) : (
-            /* Unpaid -> Must pay first */
+            /* Verified but Unpaid */
             <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 sm:p-8 text-center space-y-4">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-rose-100 text-rose-700">
                 <LockKeyhole size={28} />
@@ -486,8 +469,8 @@ export default function CertificateLookupPage() {
               </h3>
               <p className="mx-auto max-w-xl text-xs sm:text-sm font-semibold text-rose-800 leading-relaxed">
                 {isHi
-                  ? 'आपका ₹500 सदस्यता शुल्क भुगतान अभी पूरा नहीं हुआ है। कृपया पहले भुगतान पूरा करें, सत्यापन के बाद आपका प्रमाण-पत्र डाउनलोड के लिए उपलब्ध हो जाएगा।'
-                  : 'Your ₹500 membership fee payment is not completed yet. Please complete payment first to unlock and download your official certificate.'}
+                  ? 'आपका आवेदन सत्यापित है, लेकिन ₹500 सदस्यता शुल्क भुगतान अभी पूरा नहीं हुआ है। कृपया भुगतान पूरा करें, जिसके बाद प्रमाण-पत्र डाउनलोड के लिए उपलब्ध हो जाएगा।'
+                  : 'Your application is verified, but your ₹500 membership fee payment is not completed yet. Complete payment to unlock your certificate.'}
               </p>
               <button
                 type="button"

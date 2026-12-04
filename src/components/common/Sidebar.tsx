@@ -65,7 +65,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { path: '/user/dashboard', labelKey: t.dashboard, icon: <LayoutDashboard size={18} /> },
     { path: '/information', labelKey: t.navInfo, icon: <FileText size={18} /> },
     { path: '/form', labelKey: t.navForm, icon: <FileSpreadsheet size={18} /> },
-    { path: '/status', labelKey: t.navCheckStatus, icon: <CheckCircle2 size={18} /> },
     { path: '/payment', labelKey: t.navPayment, icon: <FileCheck size={18} /> },
   ];
 

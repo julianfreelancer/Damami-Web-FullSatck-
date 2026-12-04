@@ -33,7 +33,6 @@ export const hi: Translations = {
   navForm: 'सदस्यता आवेदन',
   navPayment: 'भुगतान व प्रमाण-पत्र',
   navLogin: 'एडमिन लॉगिन',
-  navCheckStatus: 'स्थिति जांचें',
 
   // Roles & Badges
   roleUser: 'उपयोगकर्ता',

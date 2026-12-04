@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from '@/lib/router';
-import { Languages, LogOut, LogIn, LayoutDashboard, Download, SearchCheck } from 'lucide-react';
+import { Languages, LogOut, LogIn, LayoutDashboard, Download } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -82,21 +82,6 @@ export const Header: React.FC = () => {
 
         {/* Right Action Bar */}
         <div className="flex items-center gap-2 sm:gap-3">
-
-          {/* Public Mobile Status Check Link */}
-          <NavLink
-            to="/status"
-            className={({ isActive }) =>
-              `inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 sm:px-3.5 py-2 text-xs font-extrabold shadow-2xs transition ${
-                isActive
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-              }`
-            }
-          >
-            <SearchCheck size={14} />
-            <span>{t.navCheckStatus}</span>
-          </NavLink>
 
           {/* User Certificate Download Page Link */}
           <NavLink

@@ -574,7 +574,7 @@ export default function PaymentPage() {
           <div className="text-center">
             <button
               type="button"
-              onClick={() => navigate('/status')}
+              onClick={() => navigate('/certificate')}
               className="text-xs font-extrabold text-primary hover:underline"
             >
               {language === 'hi'

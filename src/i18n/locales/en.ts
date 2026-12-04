@@ -31,7 +31,6 @@ export const en = {
   navForm: 'Membership Application',
   navPayment: 'Payment & Certificate',
   navLogin: 'Admin Login',
-  navCheckStatus: 'Check Status',
 
   // Roles & Badges
   roleUser: 'User',

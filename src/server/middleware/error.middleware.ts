@@ -24,15 +24,16 @@ export const errorHandler: ErrorRequestHandler = (
     message = error.message;
   } else if (error instanceof ZodError) {
     statusCode = 400;
-    message = "Invalid request data";
     errors = error.issues.map((issue) => ({
       path: issue.path.join("."),
       message: issue.message,
     }));
+    message = error.issues[0]?.message || "Invalid request data";
   } else if (error instanceof mongoose.Error.ValidationError) {
     statusCode = 400;
-    message = "Invalid request data";
-    errors = Object.values(error.errors).map((item) => item.message);
+    const validationMessages = Object.values(error.errors).map((item) => item.message);
+    errors = validationMessages;
+    message = validationMessages[0] || "Invalid request data";
   } else if (error instanceof mongoose.Error.CastError) {
     statusCode = 400;
     message = "Invalid identifier";

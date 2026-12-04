@@ -254,6 +254,20 @@ userSchema.pre("save", async function (this: HydratedDocument<IUser>) {
   this.password = await bcrypt.hash(this.password, 12);
 });
 
+// In Next.js dev mode, HMR re-evaluates modules while mongoose.models caches old schemas.
+// Refresh the User model if cached schema lacks newly added enum values or fields.
+if (process.env.NODE_ENV !== "production" && mongoose.models.User) {
+  const cachedRolePath = mongoose.models.User.schema.path("role") as
+    | { enumValues?: string[] }
+    | undefined;
+  if (
+    !cachedRolePath?.enumValues?.includes("TEHSIL_ADMIN") ||
+    !mongoose.models.User.schema.path("verificationStage")
+  ) {
+    mongoose.deleteModel("User");
+  }
+}
+
 const User =
   (mongoose.models.User as UserModel | undefined) ??
   mongoose.model<IUser, UserModel>("User", userSchema);

@@ -39,6 +39,7 @@ export const AddAdminModal: React.FC<AddAdminModalProps> = ({
   const [assignedTehsil, setAssignedTehsil] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
   const [copied, setCopied] = useState(false);
   const [createdInfo, setCreatedInfo] = useState<{
     name: string;
@@ -61,6 +62,7 @@ export const AddAdminModal: React.FC<AddAdminModalProps> = ({
     setAssignedDistrict('');
     setAssignedTehsil('');
     setShowPassword(false);
+    setFormError('');
     setCopied(false);
     setCreatedInfo(null);
   };
@@ -102,6 +104,7 @@ export const AddAdminModal: React.FC<AddAdminModalProps> = ({
       return;
     }
 
+    setFormError('');
     setSaving(true);
     try {
       await superAdminApi.createAdmin({
@@ -134,10 +137,12 @@ export const AddAdminModal: React.FC<AddAdminModalProps> = ({
       );
       onSuccess();
     } catch (err: any) {
-      showAlert.error(
-        t.errorOccurred,
-        err?.response?.data?.message || err?.message || 'एडमिन बनाने में विफल',
-      );
+      const msg =
+        err?.response?.data?.message || err?.message || 'एडमिन बनाने में विफल';
+      setFormError(msg);
+      if (!err?.response) {
+        showAlert.error(t.errorOccurred, msg);
+      }
     } finally {
       setSaving(false);
     }
@@ -218,6 +223,11 @@ Portal: ${window.location.origin}/login`;
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
+          {formError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700">
+              {formError}
+            </div>
+          )}
           {/* Role Switcher: Tehsil Admin vs District Admin */}
           <div>
             <label className="block text-xs font-extrabold text-slate-700 mb-2">
