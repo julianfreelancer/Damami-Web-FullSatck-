@@ -43,7 +43,14 @@ import { updateUserZodSchema } from '../../../schemas/user.schema';
 import { memberZodSchema } from '../../../schemas/form.schema';
 import { CertificateCard } from '../../../components/certificate/CertificateCard';
 import { CertificatePreviewModal } from '../../../components/certificate/CertificatePreviewModal';
+import { VerificationStageBadge } from '../../../components/common/VerificationStageBadge';
+import { VerificationTimeline } from '../../../components/common/VerificationTimeline';
 import { buildCertificateData, executeCertificateDownload } from '../../../utils/certificateDownload';
+import {
+  canActorRejectUser,
+  canActorVerifyUser,
+  promptAndExecuteVerification,
+} from '../../../utils/verificationActions';
 
 /* -------------------------------------------------------------------------- */
 /*                               Detail Item                                  */
@@ -145,7 +152,8 @@ export const UserDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { role, permissions } = useAuth();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isHi = language === 'hi';
 
   const [user, setUser] = useState<UserRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -525,7 +533,13 @@ export const UserDetailsPage: React.FC = () => {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-teal-800 whitespace-nowrap">
-                  {role === 'SUPERADMIN' ? 'Super Admin Portal' : 'Admin Portal'}
+                  {role === 'SUPERADMIN'
+                    ? 'Super Admin Portal'
+                    : role === 'TEHSIL_ADMIN'
+                      ? 'Tehsil Admin Portal'
+                      : role === 'DISTRICT_ADMIN'
+                        ? 'District Admin Portal'
+                        : 'Admin Portal'}
                 </span>
                 <span className="text-slate-300">•</span>
                 <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
@@ -539,6 +553,7 @@ export const UserDetailsPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <VerificationStageBadge stage={user.verificationStage} />
             <StatusBadge type={isActive ? 'success' : 'default'}>
               Status: {isEditing ? formData.status : user.status}
             </StatusBadge>
@@ -683,6 +698,77 @@ export const UserDetailsPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* 0. MULTI-TIER VERIFICATION PIPELINE */}
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <SectionHeader
+            icon={ShieldCheck}
+            title={isHi ? 'आवेदन सत्यापन स्थिति (तहसील → जिला → सुपर एडमिन)' : 'Verification Pipeline (Tehsil → District → Super Admin)'}
+            description={
+              isHi
+                ? 'प्रत्येक स्तर पर सत्यापन विवरण एवं टिप्पणी'
+                : 'Sequential approval progress across Tehsil, District, and Super Admin'
+            }
+            action={
+              <div className="flex flex-wrap items-center gap-2">
+                {canActorVerifyUser(role, user) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      promptAndExecuteVerification({
+                        user,
+                        action: 'VERIFY',
+                        actorRole: role,
+                        isHi,
+                        onSuccess: (updated) => setUser(updated),
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700 transition"
+                  >
+                    <CheckCircle2 size={14} />
+                    {t.verifyAction}
+                  </button>
+                )}
+                {canActorRejectUser(role, user) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      promptAndExecuteVerification({
+                        user,
+                        action: 'REJECT',
+                        actorRole: role,
+                        isHi,
+                        onSuccess: (updated) => setUser(updated),
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-100 transition"
+                  >
+                    <AlertCircle size={14} />
+                    {t.rejectAction}
+                  </button>
+                )}
+                {role === 'SUPERADMIN' && user.verificationStage === 'REJECTED' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      promptAndExecuteVerification({
+                        user,
+                        action: 'REOPEN',
+                        actorRole: role,
+                        isHi,
+                        onSuccess: (updated) => setUser(updated),
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-extrabold text-amber-800 hover:bg-amber-100 transition"
+                  >
+                    {t.reopenAction}
+                  </button>
+                )}
+              </div>
+            }
+          />
+          <VerificationTimeline user={user} />
+        </section>
 
         {/* 1. BASIC INFORMATION */}
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

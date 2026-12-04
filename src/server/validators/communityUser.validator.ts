@@ -137,7 +137,21 @@ export const createSuperAdminUserSchema = z.object({
     })
     .optional(),
   paymentStatus: z.enum(["paid", "unpaid", "pending"]).optional().default("unpaid"),
-  role: z.enum(["USER", "ADMIN", "SUPERADMIN", "user", "admin", "superadmin"]).optional().default("USER"),
+  role: z
+    .enum([
+      "USER",
+      "ADMIN",
+      "TEHSIL_ADMIN",
+      "DISTRICT_ADMIN",
+      "SUPERADMIN",
+      "user",
+      "admin",
+      "tehsil_admin",
+      "district_admin",
+      "superadmin",
+    ])
+    .optional()
+    .default("USER"),
 });
 
 export const locationFilterQuerySchema = z.object({

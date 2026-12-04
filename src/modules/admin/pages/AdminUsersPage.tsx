@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, Edit3, ShieldCheck, ShieldAlert, RotateCcw, Filter, Download } from 'lucide-react';
+import { Eye, Edit3, ShieldCheck, ShieldAlert, RotateCcw, Filter, Download, CheckCircle2, XCircle, MapPin } from 'lucide-react';
 import { adminApi } from '../../../api/admin.api';
 import type { UserRecord } from '../../../types/user.types';
 import { SearchBar } from '../../../components/common/SearchBar';
@@ -7,31 +7,51 @@ import { FilterDropdown } from '../../../components/common/FilterDropdown';
 import { Pagination } from '../../../components/common/Pagination';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
+import { VerificationStageBadge } from '../../../components/common/VerificationStageBadge';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { hasPermission } from '../../../permissions/permission.utils';
 import { useNavigate } from '@/lib/router';
 import { getDistricts, getTehsilsByDistrict, getVillagesByTehsil } from '../../../utils/locationData';
 import { showAlert } from '../../../utils/alert';
+import { canActorRejectUser, canActorVerifyUser, promptAndExecuteVerification } from '../../../utils/verificationActions';
 
 export const AdminUsersPage: React.FC = () => {
-  const { t } = useLanguage();
-  const { role, permissions } = useAuth();
+  const { language, t } = useLanguage();
+  const isHi = language === 'hi';
+  const { role, permissions, user: authUser } = useAuth();
+  const isTehsilAdmin = role === 'TEHSIL_ADMIN';
+  const isDistrictAdmin = role === 'DISTRICT_ADMIN';
+  const isAreaAdmin = isTehsilAdmin || isDistrictAdmin;
+  const userDetailBasePath = isTehsilAdmin
+    ? '/tehsil-admin/users'
+    : isDistrictAdmin
+      ? '/district-admin/users'
+      : '/admin/users';
+
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [districtFilter, setDistrictFilter] = useState('');
-  const [tehsilFilter, setTehsilFilter] = useState('');
+  const [stageFilter, setStageFilter] = useState('all');
+  const [districtFilter, setDistrictFilter] = useState(
+    isAreaAdmin ? authUser?.assignedDistrict || '' : '',
+  );
+  const [tehsilFilter, setTehsilFilter] = useState(
+    isTehsilAdmin ? authUser?.assignedTehsil || '' : '',
+  );
   const [villageFilter, setVillageFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const navigate = useNavigate();
 
   const canUpdate = role === 'SUPERADMIN' || hasPermission(role, permissions, 'updateUser');
 
+  const effectiveDistrict = isAreaAdmin ? authUser?.assignedDistrict || '' : districtFilter;
+  const effectiveTehsil = isTehsilAdmin ? authUser?.assignedTehsil || '' : tehsilFilter;
+
   const districts = getDistricts();
-  const tehsils = getTehsilsByDistrict(districtFilter);
-  const villages = getVillagesByTehsil(districtFilter, tehsilFilter);
+  const tehsils = getTehsilsByDistrict(effectiveDistrict);
+  const villages = getVillagesByTehsil(effectiveDistrict, effectiveTehsil);
 
   const fetchUsers = () => {
     setLoading(true);
@@ -39,8 +59,9 @@ export const AdminUsersPage: React.FC = () => {
       .getUsers({
         search,
         paymentStatus: statusFilter,
-        district: districtFilter,
-        tehsil: tehsilFilter,
+        verificationStage: stageFilter,
+        district: effectiveDistrict,
+        tehsil: effectiveTehsil,
         village: villageFilter,
       })
       .then((res) => {
@@ -51,9 +72,10 @@ export const AdminUsersPage: React.FC = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [search, statusFilter, districtFilter, tehsilFilter, villageFilter]);
+  }, [search, statusFilter, stageFilter, effectiveDistrict, effectiveTehsil, villageFilter]);
 
   const handleDistrictChange = (dist: string) => {
+    if (isAreaAdmin) return;
     setDistrictFilter(dist);
     setTehsilFilter('');
     setVillageFilter('');
@@ -61,6 +83,7 @@ export const AdminUsersPage: React.FC = () => {
   };
 
   const handleTehsilChange = (teh: string) => {
+    if (isTehsilAdmin) return;
     setTehsilFilter(teh);
     setVillageFilter('');
     setCurrentPage(1);
@@ -74,14 +97,20 @@ export const AdminUsersPage: React.FC = () => {
   const handleResetFilters = () => {
     setSearch('');
     setStatusFilter('all');
-    setDistrictFilter('');
-    setTehsilFilter('');
+    setStageFilter('all');
+    if (!isAreaAdmin) setDistrictFilter('');
+    if (!isTehsilAdmin) setTehsilFilter('');
     setVillageFilter('');
     setCurrentPage(1);
   };
 
   const hasActiveFilters = Boolean(
-    search || statusFilter !== 'all' || districtFilter || tehsilFilter || villageFilter,
+    search ||
+      statusFilter !== 'all' ||
+      stageFilter !== 'all' ||
+      (!isAreaAdmin && districtFilter) ||
+      (!isTehsilAdmin && tehsilFilter) ||
+      villageFilter,
   );
 
   const itemsPerPage = 8;
@@ -144,7 +173,19 @@ export const AdminUsersPage: React.FC = () => {
           <div className="flex-1 w-full">
             <SearchBar value={search} onChange={(val) => { setSearch(val); setCurrentPage(1); }} placeholder={t.searchPlaceholder} />
           </div>
-          <div className="w-full sm:w-auto">
+          <div className="w-full sm:w-auto flex flex-wrap gap-2">
+            <FilterDropdown
+              value={stageFilter}
+              onChange={(val) => { setStageFilter(val); setCurrentPage(1); }}
+              options={[
+                { label: t.allVerificationStages, value: 'all' },
+                { label: t.tehsilPending, value: 'TEHSIL_PENDING' },
+                { label: t.districtPending, value: 'DISTRICT_PENDING' },
+                { label: t.superAdminPending, value: 'SUPERADMIN_PENDING' },
+                { label: t.stageVerified, value: 'VERIFIED' },
+                { label: t.stageRejected, value: 'REJECTED' },
+              ]}
+            />
             <FilterDropdown
               value={statusFilter}
               onChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}
@@ -159,44 +200,58 @@ export const AdminUsersPage: React.FC = () => {
 
         {/* Cascading District -> Tehsil -> Village Filters */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-          {/* District Dropdown */}
+          {/* District Dropdown or Locked Area Chip */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 mb-1 flex items-center gap-1">
               <Filter size={12} />
               {t.cityDistrict}
             </label>
-            <select
-              value={districtFilter}
-              onChange={(e) => handleDistrictChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
-            >
-              <option value="">{t.allDistricts}</option>
-              {districts.map((d) => (
-                <option key={d.id} value={d.name}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+            {isAreaAdmin ? (
+              <div className="flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs font-extrabold text-teal-900">
+                <MapPin size={13} className="text-teal-700 shrink-0" />
+                <span className="truncate">{effectiveDistrict || '-'}</span>
+              </div>
+            ) : (
+              <select
+                value={districtFilter}
+                onChange={(e) => handleDistrictChange(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
+              >
+                <option value="">{t.allDistricts}</option>
+                {districts.map((d) => (
+                  <option key={d.id} value={d.name}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
-          {/* Tehsil Dropdown */}
+          {/* Tehsil Dropdown or Locked Area Chip */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 mb-1">
               {t.tehsilLabel}
             </label>
-            <select
-              value={tehsilFilter}
-              disabled={!districtFilter}
-              onChange={(e) => handleTehsilChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <option value="">{t.allTehsils}</option>
-              {tehsils.map((teh) => (
-                <option key={teh.id} value={teh.name}>
-                  {teh.name}
-                </option>
-              ))}
-            </select>
+            {isTehsilAdmin ? (
+              <div className="flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs font-extrabold text-teal-900">
+                <MapPin size={13} className="text-teal-700 shrink-0" />
+                <span className="truncate">{effectiveTehsil || '-'}</span>
+              </div>
+            ) : (
+              <select
+                value={tehsilFilter}
+                disabled={!effectiveDistrict}
+                onChange={(e) => handleTehsilChange(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <option value="">{t.allTehsils}</option>
+                {tehsils.map((teh) => (
+                  <option key={teh.id} value={teh.name}>
+                    {teh.name}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           {/* Village Dropdown */}
@@ -206,7 +261,7 @@ export const AdminUsersPage: React.FC = () => {
             </label>
             <select
               value={villageFilter}
-              disabled={!tehsilFilter}
+              disabled={!effectiveTehsil}
               onChange={(e) => handleVillageChange(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -249,18 +304,25 @@ export const AdminUsersPage: React.FC = () => {
                   <th className="p-4">{t.fatherName}</th>
                   <th className="p-4">{t.cityDistrict}</th>
                   <th className="p-4">{t.tehsilLabel}</th>
+                  <th className="p-4">{t.verificationStatus}</th>
                   <th className="p-4">{t.paymentStatus}</th>
                   <th className="p-4 text-right">{t.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {paginatedUsers.map((u) => (
+                {paginatedUsers.map((u) => {
+                  const allowVerify = canActorVerifyUser(role, u);
+                  const allowReject = canActorRejectUser(role, u);
+                  return (
                   <tr key={u.id} className="hover:bg-slate-50/70 transition">
                     <td className="p-4 font-bold text-teal-800">{u.regId}</td>
                     <td className="p-4 font-bold text-slate-800">{u.name}</td>
                     <td className="p-4 text-slate-600">{u.fatherName}</td>
                     <td className="p-4 text-slate-600">{u.district}</td>
                     <td className="p-4 text-slate-600 text-xs">{u.tehsil || '-'}</td>
+                    <td className="p-4">
+                      <VerificationStageBadge stage={u.verificationStage} />
+                    </td>
                     <td className="p-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
@@ -273,9 +335,45 @@ export const AdminUsersPage: React.FC = () => {
                       </span>
                     </td>
                     <td className="p-4 text-right">
-                      <div className="inline-flex items-center gap-2">
+                      <div className="inline-flex items-center gap-1.5">
+                        {allowVerify && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              promptAndExecuteVerification({
+                                user: u,
+                                action: 'VERIFY',
+                                actorRole: role,
+                                isHi,
+                                onSuccess: () => fetchUsers(),
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700 transition"
+                          >
+                            <CheckCircle2 size={13} />
+                            <span>{t.verifyAction}</span>
+                          </button>
+                        )}
+                        {allowReject && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              promptAndExecuteVerification({
+                                user: u,
+                                action: 'REJECT',
+                                actorRole: role,
+                                isHi,
+                                onSuccess: () => fetchUsers(),
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-extrabold text-rose-700 hover:bg-rose-100 transition"
+                          >
+                            <XCircle size={13} />
+                            <span>{t.rejectAction}</span>
+                          </button>
+                        )}
                         <button
-                          onClick={() => navigate(`/admin/users/${u.id}`)}
+                          onClick={() => navigate(`${userDetailBasePath}/${u.id}`)}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-xs hover:bg-slate-100 transition"
                           title={t.viewDetails}
                         >
@@ -285,7 +383,7 @@ export const AdminUsersPage: React.FC = () => {
 
                         {canUpdate && (
                           <button
-                            onClick={() => navigate(`/admin/users/${u.id}?edit=true`)}
+                            onClick={() => navigate(`${userDetailBasePath}/${u.id}?edit=true`)}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-extrabold text-teal-800 shadow-xs hover:bg-teal-100 transition"
                             title={t.editUser}
                           >
@@ -296,7 +394,8 @@ export const AdminUsersPage: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
+                );
+                })}
               </tbody>
             </table>
           </div>

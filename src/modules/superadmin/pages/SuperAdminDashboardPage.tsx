@@ -24,20 +24,28 @@ import { superAdminApi } from '../../../api/superAdmin.api';
 import type { UserRecord, DashboardStats } from '../../../types/user.types';
 import { StatCard, type StatCardColor } from '../../../components/common/StatCard';
 import { LoadingState } from '../../../components/common/LoadingState';
+import { VerificationStageBadge } from '../../../components/common/VerificationStageBadge';
 import { UserFormModal } from '../components/UserFormModal';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog';
 import { Modal } from '../../../components/common/Modal';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { showAlert } from '../../../utils/alert';
+import {
+  canActorRejectUser,
+  canActorVerifyUser,
+  promptAndExecuteVerification,
+} from '../../../utils/verificationActions';
 
 export const SuperAdminDashboardPage: React.FC = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isHi = language === 'hi';
   const navigate = useNavigate();
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [stageFilter, setStageFilter] = useState('all');
   const [loading, setLoading] = useState(true);
 
   // Pagination
@@ -129,7 +137,11 @@ export const SuperAdminDashboardPage: React.FC = () => {
       statusFilter === 'all' ||
       u.paymentStatus === statusFilter;
 
-    return matchesSearch && matchesStatus;
+    const matchesStage =
+      stageFilter === 'all' ||
+      (u.verificationStage || 'TEHSIL_PENDING') === stageFilter;
+
+    return matchesSearch && matchesStatus && matchesStage;
   });
 
   const totalUsers = filteredUsers.length;
@@ -365,6 +377,22 @@ export const SuperAdminDashboardPage: React.FC = () => {
             </div>
 
             <select
+              value={stageFilter}
+              onChange={(e) => {
+                setStageFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-teal-600"
+            >
+              <option value="all">{t.allVerificationStages}</option>
+              <option value="SUPERADMIN_PENDING">{t.superAdminPending}</option>
+              <option value="DISTRICT_PENDING">{t.districtPending}</option>
+              <option value="TEHSIL_PENDING">{t.tehsilPending}</option>
+              <option value="VERIFIED">{t.stageVerified}</option>
+              <option value="REJECTED">{t.stageRejected}</option>
+            </select>
+
+            <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
@@ -388,6 +416,7 @@ export const SuperAdminDashboardPage: React.FC = () => {
                 <th className="p-4">{t.regId}</th>
                 <th className="p-4">{t.name}</th>
                 <th className="p-4">{t.cityDistrict}</th>
+                <th className="p-4">{t.verificationStatus}</th>
                 <th className="p-4">{t.paymentStatus}</th>
                 <th className="p-4 text-right">{t.actions}</th>
               </tr>
@@ -395,7 +424,10 @@ export const SuperAdminDashboardPage: React.FC = () => {
 
             <tbody className="divide-y divide-slate-100 font-medium">
               {currentUsers.length > 0 ? (
-                currentUsers.map((u) => (
+                currentUsers.map((u) => {
+                  const allowVerify = canActorVerifyUser('SUPERADMIN', u);
+                  const allowReject = canActorRejectUser('SUPERADMIN', u);
+                  return (
                   <tr
                     key={u.id}
                     className="transition hover:bg-slate-50/70"
@@ -412,7 +444,31 @@ export const SuperAdminDashboardPage: React.FC = () => {
                     </td>
 
                     <td className="p-4 text-slate-600 text-xs font-semibold">
-                      {u.district || '-'}
+                      {[u.tehsil, u.district].filter(Boolean).join(', ') || '-'}
+                    </td>
+
+                    <td className="p-4">
+                      <div className="flex flex-col items-start gap-1">
+                        <VerificationStageBadge stage={u.verificationStage} />
+                        {allowVerify && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              promptAndExecuteVerification({
+                                user: u,
+                                action: 'VERIFY',
+                                actorRole: 'SUPERADMIN',
+                                isHi,
+                                onSuccess: () => loadData(),
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-emerald-700 transition"
+                          >
+                            <CheckCircle2 size={11} />
+                            {t.verifyAction}
+                          </button>
+                        )}
+                      </div>
                     </td>
 
                     <td className="p-4">
@@ -446,6 +502,24 @@ export const SuperAdminDashboardPage: React.FC = () => {
 
                     <td className="p-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        {allowReject && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              promptAndExecuteVerification({
+                                user: u,
+                                action: 'REJECT',
+                                actorRole: 'SUPERADMIN',
+                                isHi,
+                                onSuccess: () => loadData(),
+                              })
+                            }
+                            title={t.rejectAction}
+                            className="grid h-8 w-8 place-items-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 shadow-2xs transition"
+                          >
+                            <XCircle size={15} />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => navigate(`/superadmin/users/${u.id}`)}
@@ -478,11 +552,12 @@ export const SuperAdminDashboardPage: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ))
+                );
+                })
               ) : (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="p-10 text-center text-sm font-semibold text-slate-500"
                   >
                     {t.noData}

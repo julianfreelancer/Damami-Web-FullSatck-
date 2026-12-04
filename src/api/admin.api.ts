@@ -8,6 +8,7 @@ export const adminApi = {
     search?: string;
     status?: string;
     paymentStatus?: string;
+    verificationStage?: string;
     district?: string;
     tehsil?: string;
     village?: string;
@@ -52,6 +53,21 @@ export const adminApi = {
       return res.data.data;
     }
     throw new Error(res.data?.message || 'सदस्य जानकारी अपडेट करने में विफल');
+  },
+
+  verifyMember: async (
+    userId: string,
+    action: 'VERIFY' | 'REJECT',
+    remarks?: string,
+  ): Promise<UserRecord> => {
+    const res = await axiosInstance.patch(`/admin/users/${userId}/verify`, {
+      action,
+      remarks,
+    });
+    if (res.data && res.data.data) {
+      return res.data.data;
+    }
+    throw new Error(res.data?.message || 'सत्यापन करने में विफल');
   },
 
   getDashboardStats: async (): Promise<DashboardStats> => {

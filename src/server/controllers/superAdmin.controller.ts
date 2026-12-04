@@ -17,7 +17,18 @@ export const getAdmins = async (
   res: Response,
 ): Promise<void> => {
   const admins = await User.find({
-    role: { $in: ["ADMIN", "admin", "SUPERADMIN", "superadmin"] },
+    role: {
+      $in: [
+        "ADMIN",
+        "admin",
+        "TEHSIL_ADMIN",
+        "tehsil_admin",
+        "DISTRICT_ADMIN",
+        "district_admin",
+        "SUPERADMIN",
+        "superadmin",
+      ],
+    },
   })
     .sort({ createdAt: -1 })
     .lean();
@@ -27,7 +38,14 @@ export const getAdmins = async (
     _id: a._id,
     name: a.name,
     email: a.email,
-    role: (a.role?.toUpperCase() || "ADMIN") as "ADMIN" | "SUPERADMIN",
+    mobile: a.mobile || "",
+    role: (a.role?.toUpperCase() || "ADMIN") as
+      | "ADMIN"
+      | "TEHSIL_ADMIN"
+      | "DISTRICT_ADMIN"
+      | "SUPERADMIN",
+    assignedDistrict: a.assignedDistrict || "",
+    assignedTehsil: a.assignedTehsil || "",
     status: (a.status === "disabled" ? "inactive" : "active") as "active" | "inactive",
     permissions: a.permissions || { ...DEFAULT_ADMIN_PERMISSIONS },
     createdAt: a.createdAt
@@ -39,6 +57,130 @@ export const getAdmins = async (
     success: true,
     message: "Admins retrieved successfully",
     data: formattedAdmins,
+  });
+};
+
+// 1b. Create New Tehsil / District / General Admin (Super Admin Only)
+export const createAdmin = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const authReq = req as AuthRequest;
+  const {
+    name,
+    email,
+    mobile = "",
+    password,
+    role,
+    assignedDistrict = "",
+    assignedTehsil = "",
+    permissions,
+  } = req.body as {
+    name: string;
+    email: string;
+    mobile?: string;
+    password: string;
+    role: "TEHSIL_ADMIN" | "DISTRICT_ADMIN" | "ADMIN";
+    assignedDistrict?: string;
+    assignedTehsil?: string;
+    permissions?: AdminPermissions;
+  };
+
+  const cleanName = String(name || "").trim();
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPassword = String(password || "").trim();
+  const cleanRole = String(role || "").trim().toUpperCase();
+  const cleanDistrict = String(assignedDistrict || "").trim();
+  const cleanTehsil = String(assignedTehsil || "").trim();
+  const cleanMobile = String(mobile || "").trim();
+
+  if (!cleanName || cleanName.length < 2) {
+    throw new AppError(400, "Admin name must be at least 2 characters long");
+  }
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new AppError(400, "A valid email address is required");
+  }
+  if (!cleanPassword || cleanPassword.length < 6) {
+    throw new AppError(400, "Password must be at least 6 characters long");
+  }
+  if (!["TEHSIL_ADMIN", "DISTRICT_ADMIN", "ADMIN"].includes(cleanRole)) {
+    throw new AppError(400, "Role must be TEHSIL_ADMIN, DISTRICT_ADMIN, or ADMIN");
+  }
+  if ((cleanRole === "DISTRICT_ADMIN" || cleanRole === "TEHSIL_ADMIN") && !cleanDistrict) {
+    throw new AppError(400, "Assigned District is required for District and Tehsil Admins");
+  }
+  if (cleanRole === "TEHSIL_ADMIN" && !cleanTehsil) {
+    throw new AppError(400, "Assigned Tehsil is required for Tehsil Admin");
+  }
+
+  const existingEmail = await User.findOne({ email: cleanEmail });
+  if (existingEmail) {
+    throw new AppError(409, "An account with this email already exists");
+  }
+
+  if (cleanMobile) {
+    const existingMobile = await User.findOne({ mobile: cleanMobile });
+    if (existingMobile) {
+      throw new AppError(409, "An account with this mobile number already exists");
+    }
+  }
+
+  const newAdmin = await User.create({
+    name: cleanName,
+    email: cleanEmail,
+    mobile: cleanMobile,
+    password: cleanPassword,
+    role: cleanRole as "TEHSIL_ADMIN" | "DISTRICT_ADMIN" | "ADMIN",
+    assignedDistrict: cleanRole === "ADMIN" ? "" : cleanDistrict,
+    assignedTehsil: cleanRole === "TEHSIL_ADMIN" ? cleanTehsil : "",
+    district: cleanDistrict,
+    tehsil: cleanRole === "TEHSIL_ADMIN" ? cleanTehsil : "",
+    status: "active",
+    emailVerified: true,
+    paymentStatus: "paid",
+    permissions: permissions
+      ? { ...DEFAULT_ADMIN_PERMISSIONS, ...permissions }
+      : { ...DEFAULT_ADMIN_PERMISSIONS },
+    promotedBy: authReq.user._id,
+    promotedAt: new Date(),
+  });
+
+  await AuditLog.create({
+    actorId: authReq.user._id,
+    actorEmail: authReq.user.email,
+    actorRole: authReq.user.role?.toUpperCase(),
+    action: "ADMIN_CREATED",
+    targetEntity: "User",
+    targetEntityId: newAdmin._id.toString(),
+    previousValue: null,
+    newValue: {
+      role: cleanRole,
+      assignedDistrict: newAdmin.assignedDistrict,
+      assignedTehsil: newAdmin.assignedTehsil,
+    },
+    remarks: `Created ${cleanRole} (${newAdmin.name} - ${newAdmin.email}) for ${cleanTehsil ? `${cleanTehsil}, ` : ""}${cleanDistrict}`,
+    ip: req.ip || "",
+    userAgent: req.get("user-agent") || "",
+  });
+
+  res.status(201).json({
+    success: true,
+    message: "Admin account created successfully",
+    data: {
+      id: newAdmin._id.toString(),
+      _id: newAdmin._id,
+      name: newAdmin.name,
+      email: newAdmin.email,
+      mobile: newAdmin.mobile || "",
+      role: cleanRole,
+      assignedDistrict: newAdmin.assignedDistrict || "",
+      assignedTehsil: newAdmin.assignedTehsil || "",
+      status: "active",
+      permissions: newAdmin.permissions,
+      createdAt: newAdmin.createdAt
+        ? new Date(newAdmin.createdAt).toISOString().split("T")[0]
+        : new Date().toISOString().split("T")[0],
+    },
   });
 };
 
@@ -83,7 +225,13 @@ export const updateAdminPermissions = async (
       _id: admin._id,
       name: admin.name,
       email: admin.email,
-      role: (admin.role?.toUpperCase() || "ADMIN") as "ADMIN" | "SUPERADMIN",
+      role: (admin.role?.toUpperCase() || "ADMIN") as
+        | "ADMIN"
+        | "TEHSIL_ADMIN"
+        | "DISTRICT_ADMIN"
+        | "SUPERADMIN",
+      assignedDistrict: admin.assignedDistrict || "",
+      assignedTehsil: admin.assignedTehsil || "",
       status: (admin.status === "disabled" ? "inactive" : "active") as "active" | "inactive",
       permissions: admin.permissions,
       createdAt: admin.createdAt
@@ -100,9 +248,21 @@ export const changeUserRole = async (
 ): Promise<void> => {
   const id = String(req.params.id);
   const authReq = req as AuthRequest;
-  const { role, permissions } = req.body as {
-    role: "USER" | "ADMIN" | "SUPERADMIN" | "user" | "admin" | "superadmin";
+  const { role, permissions, assignedDistrict, assignedTehsil } = req.body as {
+    role:
+      | "USER"
+      | "ADMIN"
+      | "TEHSIL_ADMIN"
+      | "DISTRICT_ADMIN"
+      | "SUPERADMIN"
+      | "user"
+      | "admin"
+      | "tehsil_admin"
+      | "district_admin"
+      | "superadmin";
     permissions?: AdminPermissions;
+    assignedDistrict?: string;
+    assignedTehsil?: string;
   };
 
   if (!role) {
@@ -115,19 +275,48 @@ export const changeUserRole = async (
   }
 
   const oldRole = targetUser.role?.toUpperCase() || "USER";
-  const newRole = role.toUpperCase() as "USER" | "ADMIN" | "SUPERADMIN";
+  const newRole = role.toUpperCase() as
+    | "USER"
+    | "ADMIN"
+    | "TEHSIL_ADMIN"
+    | "DISTRICT_ADMIN"
+    | "SUPERADMIN";
 
   // Prevent modifying another Super Admin unless you are one
   if (oldRole === "SUPERADMIN" && targetUser._id.toString() !== authReq.user._id.toString()) {
     throw new AppError(403, "Cannot demote or modify another Super Admin");
   }
 
+  if (
+    (newRole === "DISTRICT_ADMIN" || newRole === "TEHSIL_ADMIN") &&
+    !String(assignedDistrict ?? targetUser.assignedDistrict ?? "").trim()
+  ) {
+    throw new AppError(400, "Assigned District is required for District/Tehsil Admin");
+  }
+  if (
+    newRole === "TEHSIL_ADMIN" &&
+    !String(assignedTehsil ?? targetUser.assignedTehsil ?? "").trim()
+  ) {
+    throw new AppError(400, "Assigned Tehsil is required for Tehsil Admin");
+  }
+
   targetUser.role = newRole;
 
-  if (newRole === "ADMIN") {
+  if (
+    newRole === "ADMIN" ||
+    newRole === "TEHSIL_ADMIN" ||
+    newRole === "DISTRICT_ADMIN"
+  ) {
     targetUser.promotedBy = authReq.user._id;
     targetUser.promotedAt = new Date();
     targetUser.permissions = permissions || targetUser.permissions || { ...DEFAULT_ADMIN_PERMISSIONS };
+    if (newRole === "DISTRICT_ADMIN") {
+      targetUser.assignedDistrict = String(assignedDistrict ?? targetUser.assignedDistrict ?? "").trim();
+      targetUser.assignedTehsil = "";
+    } else if (newRole === "TEHSIL_ADMIN") {
+      targetUser.assignedDistrict = String(assignedDistrict ?? targetUser.assignedDistrict ?? "").trim();
+      targetUser.assignedTehsil = String(assignedTehsil ?? targetUser.assignedTehsil ?? "").trim();
+    }
   }
 
   await targetUser.save();
@@ -331,7 +520,7 @@ export const setAdminCredentials = async (
 ): Promise<void> => {
   const id = String(req.params.id);
   const authReq = req as AuthRequest;
-  const { email, password, mobile, name } = req.body;
+  const { email, password, mobile, name, assignedDistrict, assignedTehsil, role } = req.body;
 
   const targetUser = await findUserByIdOrRegId(id);
   if (!targetUser) {
@@ -369,6 +558,18 @@ export const setAdminCredentials = async (
 
   if (name !== undefined && name.trim()) {
     targetUser.name = name.trim();
+  }
+
+  if (role && ["ADMIN", "TEHSIL_ADMIN", "DISTRICT_ADMIN"].includes(String(role).toUpperCase()) && targetUser.role?.toUpperCase() !== "SUPERADMIN") {
+    targetUser.role = String(role).toUpperCase() as "ADMIN" | "TEHSIL_ADMIN" | "DISTRICT_ADMIN";
+  }
+
+  if (assignedDistrict !== undefined) {
+    targetUser.assignedDistrict = String(assignedDistrict).trim();
+  }
+
+  if (assignedTehsil !== undefined) {
+    targetUser.assignedTehsil = String(assignedTehsil).trim();
   }
 
   if (password && password.trim()) {

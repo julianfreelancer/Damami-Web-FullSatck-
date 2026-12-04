@@ -1,4 +1,20 @@
-import type { AdminPermissions } from '../permissions/permissions.constants';
+import type { AdminPermissions, UserRole } from '../permissions/permissions.constants';
+
+export type VerificationStage =
+  | 'TEHSIL_PENDING'
+  | 'DISTRICT_PENDING'
+  | 'SUPERADMIN_PENDING'
+  | 'VERIFIED'
+  | 'REJECTED';
+
+export type VerificationStepStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+export interface VerificationStepInfo {
+  status: VerificationStepStatus;
+  verifiedByName?: string;
+  verifiedAt?: string;
+  remarks?: string;
+}
 
 export interface FamilyMember {
   id?: string;
@@ -39,13 +55,20 @@ export interface UserRecord {
   signature?: string | null;
   fee?: string;
   remarks?: string;
+  verificationStage?: VerificationStage;
+  tehsilVerification?: VerificationStepInfo;
+  districtVerification?: VerificationStepInfo;
+  superAdminVerification?: VerificationStepInfo;
 }
 
 export interface AdminUser {
   id: string;
   name: string;
   email: string;
-  role: 'ADMIN' | 'SUPERADMIN';
+  mobile?: string;
+  role: UserRole;
+  assignedDistrict?: string;
+  assignedTehsil?: string;
   status: 'active' | 'inactive';
   permissions: AdminPermissions;
   createdAt: string;
@@ -61,6 +84,11 @@ export interface DashboardStats {
   totalRevenue?: number;
   activeAdmins?: number;
   recentRegistrationsCount?: number;
+  tehsilPendingCount?: number;
+  districtPendingCount?: number;
+  superAdminPendingCount?: number;
+  verifiedCount?: number;
+  rejectedCount?: number;
 }
 
 export interface PaymentAuditRecord {

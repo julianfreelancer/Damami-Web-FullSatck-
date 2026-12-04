@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, Edit3, Trash2, Filter, RotateCcw, CheckCircle2, Download } from 'lucide-react';
+import { Eye, Edit3, Trash2, Filter, RotateCcw, CheckCircle2, Download, XCircle } from 'lucide-react';
 import { useNavigate } from '@/lib/router';
 import { superAdminApi } from '../../../api/superAdmin.api';
 import type { UserRecord } from '../../../types/user.types';
@@ -8,18 +8,26 @@ import { FilterDropdown } from '../../../components/common/FilterDropdown';
 import { Pagination } from '../../../components/common/Pagination';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
+import { VerificationStageBadge } from '../../../components/common/VerificationStageBadge';
 import { UserFormModal } from '../components/UserFormModal';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { showAlert } from '../../../utils/alert';
 import { getDistricts, getTehsilsByDistrict, getVillagesByTehsil } from '../../../utils/locationData';
+import {
+  canActorRejectUser,
+  canActorVerifyUser,
+  promptAndExecuteVerification,
+} from '../../../utils/verificationActions';
 
 export const SuperAdminUsersPage: React.FC = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isHi = language === 'hi';
   const navigate = useNavigate();
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [stageFilter, setStageFilter] = useState('all');
   const [districtFilter, setDistrictFilter] = useState('');
   const [tehsilFilter, setTehsilFilter] = useState('');
   const [villageFilter, setVillageFilter] = useState('');
@@ -38,6 +46,7 @@ export const SuperAdminUsersPage: React.FC = () => {
       .getUsers({
         search,
         paymentStatus: statusFilter,
+        verificationStage: stageFilter,
         district: districtFilter,
         tehsil: tehsilFilter,
         village: villageFilter,
@@ -50,7 +59,7 @@ export const SuperAdminUsersPage: React.FC = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [search, statusFilter, districtFilter, tehsilFilter, villageFilter]);
+  }, [search, statusFilter, stageFilter, districtFilter, tehsilFilter, villageFilter]);
 
   const handleDistrictChange = (dist: string) => {
     setDistrictFilter(dist);
@@ -73,6 +82,7 @@ export const SuperAdminUsersPage: React.FC = () => {
   const handleResetFilters = () => {
     setSearch('');
     setStatusFilter('all');
+    setStageFilter('all');
     setDistrictFilter('');
     setTehsilFilter('');
     setVillageFilter('');
@@ -80,7 +90,7 @@ export const SuperAdminUsersPage: React.FC = () => {
   };
 
   const hasActiveFilters = Boolean(
-    search || statusFilter !== 'all' || districtFilter || tehsilFilter || villageFilter,
+    search || statusFilter !== 'all' || stageFilter !== 'all' || districtFilter || tehsilFilter || villageFilter,
   );
 
   const handleVerifyPayment = async (u: UserRecord) => {
@@ -248,7 +258,19 @@ export const SuperAdminUsersPage: React.FC = () => {
           <div className="flex-1 w-full">
             <SearchBar value={search} onChange={(val) => { setSearch(val); setCurrentPage(1); }} placeholder={t.searchPlaceholder} />
           </div>
-          <div className="w-full sm:w-auto">
+          <div className="w-full sm:w-auto flex flex-wrap gap-2">
+            <FilterDropdown
+              value={stageFilter}
+              onChange={(val) => { setStageFilter(val); setCurrentPage(1); }}
+              options={[
+                { label: t.allVerificationStages, value: 'all' },
+                { label: t.superAdminPending, value: 'SUPERADMIN_PENDING' },
+                { label: t.districtPending, value: 'DISTRICT_PENDING' },
+                { label: t.tehsilPending, value: 'TEHSIL_PENDING' },
+                { label: t.stageVerified, value: 'VERIFIED' },
+                { label: t.stageRejected, value: 'REJECTED' },
+              ]}
+            />
             <FilterDropdown
               value={statusFilter}
               onChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}
@@ -354,18 +376,45 @@ export const SuperAdminUsersPage: React.FC = () => {
                   <th className="p-4">{t.fatherName}</th>
                   <th className="p-4">{t.cityDistrict}</th>
                   <th className="p-4">{t.tehsilLabel}</th>
+                  <th className="p-4">{t.verificationStatus}</th>
                   <th className="p-4">{t.paymentStatus}</th>
                   <th className="p-4 text-right">{t.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {paginatedUsers.map((u) => (
+                {paginatedUsers.map((u) => {
+                  const allowVerify = canActorVerifyUser('SUPERADMIN', u);
+                  const allowReject = canActorRejectUser('SUPERADMIN', u);
+                  return (
                   <tr key={u.id} className="hover:bg-slate-50/70 transition">
                     <td className="p-4 font-bold text-teal-800">{u.regId}</td>
                     <td className="p-4 font-bold text-slate-800">{u.name}</td>
                     <td className="p-4 text-slate-600">{u.fatherName}</td>
                     <td className="p-4 text-slate-600">{u.district}</td>
                     <td className="p-4 text-slate-600 text-xs">{u.tehsil || '-'}</td>
+                    <td className="p-4">
+                      <div className="flex flex-col items-start gap-1">
+                        <VerificationStageBadge stage={u.verificationStage} />
+                        {allowVerify && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              promptAndExecuteVerification({
+                                user: u,
+                                action: 'VERIFY',
+                                actorRole: 'SUPERADMIN',
+                                isHi,
+                                onSuccess: () => fetchUsers(),
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-emerald-700 transition"
+                          >
+                            <CheckCircle2 size={11} />
+                            {t.verifyAction}
+                          </button>
+                        )}
+                      </div>
+                    </td>
                     <td className="p-4">
                       <div className="flex flex-col gap-1 items-start">
                         <span
@@ -407,6 +456,24 @@ export const SuperAdminUsersPage: React.FC = () => {
                     </td>
                     <td className="p-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        {allowReject && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              promptAndExecuteVerification({
+                                user: u,
+                                action: 'REJECT',
+                                actorRole: 'SUPERADMIN',
+                                isHi,
+                                onSuccess: () => fetchUsers(),
+                              })
+                            }
+                            title={t.rejectAction}
+                            className="grid h-8 w-8 place-items-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100"
+                          >
+                            <XCircle size={15} />
+                          </button>
+                        )}
                         <button
                           onClick={() => navigate(`/superadmin/users/${u.id}`)}
                           title={t.viewDetails}
@@ -433,7 +500,8 @@ export const SuperAdminUsersPage: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
+                );
+                })}
               </tbody>
             </table>
           </div>

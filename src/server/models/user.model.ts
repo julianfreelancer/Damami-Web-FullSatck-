@@ -10,7 +10,17 @@ import {
   USER_ROLES,
   type AdminPermissions,
   type UserRole,
+  type VerificationStage,
+  type VerificationStepStatus,
 } from "../types/auth.types";
+
+export interface IVerificationStep {
+  status: VerificationStepStatus;
+  verifiedBy?: Types.ObjectId;
+  verifiedByName?: string;
+  verifiedAt?: Date;
+  remarks?: string;
+}
 
 export interface IFamilyMember {
   id?: string;
@@ -63,10 +73,18 @@ export interface IUser {
   registrationDate?: string;
   familyMembers: IFamilyMember[];
 
-  // Admin & Permission Fields
+  // Admin Area Scope & Permission Fields
+  assignedDistrict?: string;
+  assignedTehsil?: string;
   permissions: AdminPermissions;
   promotedBy?: Types.ObjectId;
   promotedAt?: Date;
+
+  // Multi-Tier Verification Pipeline (Tehsil -> District -> Super Admin)
+  verificationStage?: VerificationStage;
+  tehsilVerification?: IVerificationStep;
+  districtVerification?: IVerificationStep;
+  superAdminVerification?: IVerificationStep;
 
   createdAt: Date;
   updatedAt: Date;
@@ -103,6 +121,21 @@ const adminPermissionsSchema = new Schema<AdminPermissions>(
     reports: { type: Boolean, default: false },
     analytics: { type: Boolean, default: true },
     updateUser: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
+const verificationStepSchema = new Schema<IVerificationStep>(
+  {
+    status: {
+      type: String,
+      enum: ["PENDING", "VERIFIED", "REJECTED"],
+      default: "PENDING",
+    },
+    verifiedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    verifiedByName: { type: String, default: "" },
+    verifiedAt: { type: Date },
+    remarks: { type: String, default: "" },
   },
   { _id: false },
 );
@@ -165,13 +198,40 @@ const userSchema = new Schema<IUser, UserModel>(
     registrationDate: { type: String, default: () => new Date().toISOString().split("T")[0] },
     familyMembers: { type: [familyMemberSchema], default: [] },
 
-    // Admin Permissions
+    // Admin Area Scope & Permissions
+    assignedDistrict: { type: String, trim: true, default: "", index: true },
+    assignedTehsil: { type: String, trim: true, default: "", index: true },
     permissions: {
       type: adminPermissionsSchema,
       default: () => ({ ...DEFAULT_ADMIN_PERMISSIONS }),
     },
     promotedBy: { type: Schema.Types.ObjectId, ref: "User" },
     promotedAt: { type: Date },
+
+    // Multi-Tier Verification Pipeline (set to TEHSIL_PENDING on application submission)
+    verificationStage: {
+      type: String,
+      enum: [
+        "TEHSIL_PENDING",
+        "DISTRICT_PENDING",
+        "SUPERADMIN_PENDING",
+        "VERIFIED",
+        "REJECTED",
+      ],
+      index: true,
+    },
+    tehsilVerification: {
+      type: verificationStepSchema,
+      default: () => ({ status: "PENDING" }),
+    },
+    districtVerification: {
+      type: verificationStepSchema,
+      default: () => ({ status: "PENDING" }),
+    },
+    superAdminVerification: {
+      type: verificationStepSchema,
+      default: () => ({ status: "PENDING" }),
+    },
   },
   { timestamps: true },
 );

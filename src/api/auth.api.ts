@@ -11,6 +11,8 @@ export interface LoginResponse {
     name: string;
     email: string;
     role: UserRole;
+    assignedDistrict?: string;
+    assignedTehsil?: string;
     permissions?: AdminPermissions;
   };
 }
@@ -40,6 +42,10 @@ export const authApi = {
         const normalizedRole = (user.role?.toUpperCase() || role) as UserRole;
         localStorage.setItem("auth_token", accessToken);
         localStorage.setItem("app_user_role", normalizedRole);
+        localStorage.setItem("app_user_name", user.name || "");
+        localStorage.setItem("app_user_email", user.email || "");
+        localStorage.setItem("app_user_district", user.assignedDistrict || "");
+        localStorage.setItem("app_user_tehsil", user.assignedTehsil || "");
 
         if (user.permissions) {
           localStorage.setItem(
@@ -55,6 +61,8 @@ export const authApi = {
             name: user.name,
             email: user.email,
             role: normalizedRole,
+            assignedDistrict: user.assignedDistrict || "",
+            assignedTehsil: user.assignedTehsil || "",
             permissions: user.permissions,
           },
         };
@@ -96,6 +104,10 @@ export const authApi = {
     } finally {
       localStorage.removeItem("auth_token");
       localStorage.removeItem("app_user_role");
+      localStorage.removeItem("app_user_name");
+      localStorage.removeItem("app_user_email");
+      localStorage.removeItem("app_user_district");
+      localStorage.removeItem("app_user_tehsil");
     }
   },
 };

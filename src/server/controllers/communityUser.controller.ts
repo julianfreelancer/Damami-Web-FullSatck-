@@ -5,8 +5,14 @@ import User, { type IFamilyMember } from "../models/user.model";
 import type { AuthRequest } from "../middleware/auth.middleware";
 import { AppError } from "../utils/appError";
 import { generateNextRegId } from "../utils/generateRegId";
-import { toPublicUser } from "../utils/publicUser";
+import { toPublicUser, resolveVerificationStage } from "../utils/publicUser";
 import { issueTokens } from "../services/auth.service";
+import {
+  assertUserInAreaScope,
+  isAdminOrSubAdmin,
+  isAreaScopedAdmin,
+  normalizeRole,
+} from "../utils/areaScope";
 
 // Helper to find user by MongoDB _id or regId
 export const findUserByIdOrRegId = async (idOrRegId: string) => {
@@ -80,6 +86,10 @@ export const submitApplication = async (
     familyMembers,
     role: "USER",
     emailVerified: false,
+    verificationStage: "TEHSIL_PENDING",
+    tehsilVerification: { status: "PENDING" },
+    districtVerification: { status: "PENDING" },
+    superAdminVerification: { status: "PENDING" },
   });
 
   const { accessToken } = await issueTokens(newUser, {
@@ -127,14 +137,18 @@ export const getUserById = async (
     throw new AppError(404, "User not found");
   }
 
-  // Authorization check: User can only view themselves unless Admin or SuperAdmin
-  const currentRole = authReq.user?.role?.toUpperCase();
+  // Authorization check: User can only view themselves unless Admin/AreaAdmin/SuperAdmin
+  const currentRole = normalizeRole(authReq.user?.role);
   const isOwner =
     authReq.user?._id?.toString() === user._id.toString() ||
     authReq.user?.regId === user.regId;
 
-  if (currentRole !== "SUPERADMIN" && currentRole !== "ADMIN" && !isOwner) {
+  if (!isAdminOrSubAdmin(currentRole) && !isOwner) {
     throw new AppError(403, "You do not have permission to view this user");
+  }
+
+  if (isAreaScopedAdmin(currentRole) && !isOwner) {
+    assertUserInAreaScope(authReq.user, user);
   }
 
   res.json({
@@ -157,11 +171,18 @@ export const updateUserDetails = async (
     throw new AppError(404, "User not found");
   }
 
-  const currentRole = authReq.user?.role?.toUpperCase();
+  const currentRole = normalizeRole(authReq.user?.role);
   const isOwner = authReq.user?._id?.toString() === user._id.toString();
 
   // Permission Guard
-  if (currentRole === "ADMIN") {
+  if (
+    currentRole === "ADMIN" ||
+    currentRole === "TEHSIL_ADMIN" ||
+    currentRole === "DISTRICT_ADMIN"
+  ) {
+    if (isAreaScopedAdmin(currentRole)) {
+      assertUserInAreaScope(authReq.user, user);
+    }
     const canUpdate = authReq.user.permissions?.updateUser === true;
     if (!canUpdate) {
       throw new AppError(
@@ -223,11 +244,14 @@ export const addFamilyMember = async (
 
   if (!user) throw new AppError(404, "User not found");
 
-  const currentRole = authReq.user?.role?.toUpperCase();
+  const currentRole = normalizeRole(authReq.user?.role);
   const isOwner = authReq.user?._id?.toString() === user._id.toString();
 
-  if (currentRole !== "SUPERADMIN" && currentRole !== "ADMIN" && !isOwner) {
+  if (!isAdminOrSubAdmin(currentRole) && !isOwner) {
     throw new AppError(403, "Permission denied");
+  }
+  if (isAreaScopedAdmin(currentRole) && !isOwner) {
+    assertUserInAreaScope(authReq.user, user);
   }
 
   const newMember: IFamilyMember = {
@@ -256,11 +280,14 @@ export const updateFamilyMember = async (
 
   if (!user) throw new AppError(404, "User not found");
 
-  const currentRole = authReq.user?.role?.toUpperCase();
+  const currentRole = normalizeRole(authReq.user?.role);
   const isOwner = authReq.user?._id?.toString() === user._id.toString();
 
-  if (currentRole !== "SUPERADMIN" && currentRole !== "ADMIN" && !isOwner) {
+  if (!isAdminOrSubAdmin(currentRole) && !isOwner) {
     throw new AppError(403, "Permission denied");
+  }
+  if (isAreaScopedAdmin(currentRole) && !isOwner) {
+    assertUserInAreaScope(authReq.user, user);
   }
 
   const member = user.familyMembers.find(
@@ -292,11 +319,14 @@ export const deleteFamilyMember = async (
 
   if (!user) throw new AppError(404, "User not found");
 
-  const currentRole = authReq.user?.role?.toUpperCase();
+  const currentRole = normalizeRole(authReq.user?.role);
   const isOwner = authReq.user?._id?.toString() === user._id.toString();
 
-  if (currentRole !== "SUPERADMIN" && currentRole !== "ADMIN" && !isOwner) {
+  if (!isAdminOrSubAdmin(currentRole) && !isOwner) {
     throw new AppError(403, "Permission denied");
+  }
+  if (isAreaScopedAdmin(currentRole) && !isOwner) {
+    assertUserInAreaScope(authReq.user, user);
   }
 
   user.familyMembers = user.familyMembers.filter(
@@ -350,24 +380,48 @@ export const lookupMemberForCertificate = async (
     .limit(10)
     .lean();
 
-  const formatted = users.map((u) => ({
-    id: u._id.toString(),
-    regId: u.regId || "",
-    name: u.name,
-    fatherName: u.fatherName || "",
-    caste: u.caste || "दमामी",
-    gotra: u.gotra || "",
-    village: u.village || "",
-    tehsil: u.tehsil || "",
-    district: u.district || "",
-    place: u.place || u.village || "",
-    feeAmount: u.feeAmount ?? 500,
-    mobile: u.mobile ? u.mobile.replace(/(\d{2})(\d+)(\d{2})/, "$1******$3") : "",
-    paymentStatus: u.paymentStatus || "unpaid",
-    certificateDownloaded: Boolean(u.certificateDownloaded),
-    certificateDownloadCount: u.certificateDownloadCount || 0,
-    registrationDate: u.registrationDate || (u.createdAt ? new Date(u.createdAt).toISOString().split("T")[0] : ""),
-  }));
+  const formatted = users.map((u) => {
+    const verificationStage = resolveVerificationStage(u);
+    const legacyVerified = !u.verificationStage && u.paymentStatus === "paid";
+
+    return {
+      id: u._id.toString(),
+      regId: u.regId || "",
+      name: u.name,
+      fatherName: u.fatherName || "",
+      caste: u.caste || "दमामी",
+      gotra: u.gotra || "",
+      village: u.village || "",
+      tehsil: u.tehsil || "",
+      district: u.district || "",
+      place: u.place || u.village || "",
+      feeAmount: u.feeAmount ?? 500,
+      mobile: u.mobile ? u.mobile.replace(/(\d{2})(\d+)(\d{2})/, "$1******$3") : "",
+      paymentStatus: u.paymentStatus || "unpaid",
+      certificateDownloaded: Boolean(u.certificateDownloaded),
+      certificateDownloadCount: u.certificateDownloadCount || 0,
+      registrationDate: u.registrationDate || (u.createdAt ? new Date(u.createdAt).toISOString().split("T")[0] : ""),
+      verificationStage,
+      tehsilVerification: {
+        status: u.tehsilVerification?.status || (legacyVerified ? "VERIFIED" : "PENDING"),
+        verifiedByName: u.tehsilVerification?.verifiedByName || "",
+        verifiedAt: u.tehsilVerification?.verifiedAt ? new Date(u.tehsilVerification.verifiedAt).toISOString() : undefined,
+        remarks: u.tehsilVerification?.remarks || "",
+      },
+      districtVerification: {
+        status: u.districtVerification?.status || (legacyVerified ? "VERIFIED" : "PENDING"),
+        verifiedByName: u.districtVerification?.verifiedByName || "",
+        verifiedAt: u.districtVerification?.verifiedAt ? new Date(u.districtVerification.verifiedAt).toISOString() : undefined,
+        remarks: u.districtVerification?.remarks || "",
+      },
+      superAdminVerification: {
+        status: u.superAdminVerification?.status || (legacyVerified ? "VERIFIED" : "PENDING"),
+        verifiedByName: u.superAdminVerification?.verifiedByName || "",
+        verifiedAt: u.superAdminVerification?.verifiedAt ? new Date(u.superAdminVerification.verifiedAt).toISOString() : undefined,
+        remarks: u.superAdminVerification?.remarks || "",
+      },
+    };
+  });
 
   res.json({
     success: true,

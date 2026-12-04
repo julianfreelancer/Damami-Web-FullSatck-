@@ -7,6 +7,7 @@ export const superAdminApi = {
     search?: string;
     status?: string;
     paymentStatus?: string;
+    verificationStage?: string;
     district?: string;
     tehsil?: string;
     village?: string;
@@ -70,6 +71,38 @@ export const superAdminApi = {
     }
   },
 
+  createAdmin: async (payload: {
+    name: string;
+    email: string;
+    mobile?: string;
+    password: string;
+    role: 'TEHSIL_ADMIN' | 'DISTRICT_ADMIN' | 'ADMIN';
+    assignedDistrict?: string;
+    assignedTehsil?: string;
+    permissions?: AdminPermissions;
+  }): Promise<AdminUser> => {
+    const res = await axiosInstance.post('/superadmin/admins', payload);
+    if (res.data && res.data.data) {
+      return res.data.data;
+    }
+    throw new Error(res.data?.message || 'एडमिन बनाने में विफल');
+  },
+
+  verifyMember: async (
+    userId: string,
+    action: 'VERIFY' | 'REJECT' | 'REOPEN',
+    remarks?: string,
+  ): Promise<UserRecord> => {
+    const res = await axiosInstance.patch(`/superadmin/users/${userId}/verify`, {
+      action,
+      remarks,
+    });
+    if (res.data && res.data.data) {
+      return res.data.data;
+    }
+    throw new Error(res.data?.message || 'सत्यापन करने में विफल');
+  },
+
   updateAdminPermissions: async (adminId: string, permissions: AdminPermissions): Promise<AdminUser> => {
     const res = await axiosInstance.patch(`/superadmin/admins/${adminId}/permissions`, { permissions });
     if (res.data && res.data.data) {
@@ -80,7 +113,15 @@ export const superAdminApi = {
 
   setAdminCredentials: async (
     adminId: string,
-    credentials: { email?: string; password?: string; mobile?: string; name?: string },
+    credentials: {
+      email?: string;
+      password?: string;
+      mobile?: string;
+      name?: string;
+      role?: string;
+      assignedDistrict?: string;
+      assignedTehsil?: string;
+    },
   ): Promise<any> => {
     const res = await axiosInstance.put(`/superadmin/admins/${adminId}/credentials`, credentials);
     if (res.data && res.data.data) {

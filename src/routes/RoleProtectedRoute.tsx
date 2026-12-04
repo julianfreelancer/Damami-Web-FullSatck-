@@ -10,13 +10,19 @@ interface RoleProtectedRouteProps {
   children: React.ReactNode;
 }
 
+export const getDashboardPathForRole = (role: UserRole): string => {
+  if (role === 'SUPERADMIN') return '/superadmin/dashboard';
+  if (role === 'TEHSIL_ADMIN') return '/tehsil-admin/dashboard';
+  if (role === 'DISTRICT_ADMIN') return '/district-admin/dashboard';
+  if (role === 'ADMIN') return '/admin/dashboard';
+  return '/user/dashboard';
+};
+
 export const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({ allowedRoles, children }) => {
   const { role } = useAuth();
 
   if (!allowedRoles.includes(role)) {
-    if (role === 'SUPERADMIN') return <Navigate to="/superadmin/dashboard" replace />;
-    if (role === 'ADMIN') return <Navigate to="/admin/dashboard" replace />;
-    return <Navigate to="/user/dashboard" replace />;
+    return <Navigate to={getDashboardPathForRole(role)} replace />;
   }
 
   return <>{children}</>;

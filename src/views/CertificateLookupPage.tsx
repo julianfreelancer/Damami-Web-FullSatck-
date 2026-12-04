@@ -20,6 +20,8 @@ import type { UserRecord } from '../types/user.types';
 import { sanitizeMobile } from '../utils/sanitize';
 import { showAlert } from '../utils/alert';
 import { CertificateCard } from '../components/certificate/CertificateCard';
+import { VerificationStageBadge } from '../components/common/VerificationStageBadge';
+import { VerificationTimeline } from '../components/common/VerificationTimeline';
 import { buildCertificateData, executeCertificateDownload } from '../utils/certificateDownload';
 
 export default function CertificateLookupPage() {
@@ -115,6 +117,8 @@ export default function CertificateLookupPage() {
 
   const isPaid = selectedMember?.paymentStatus === 'paid';
   const isPending = selectedMember?.paymentStatus === 'pending';
+  const verificationStage = selectedMember?.verificationStage || 'TEHSIL_PENDING';
+  const isFullyVerified = verificationStage === 'VERIFIED';
   const certData = selectedMember ? buildCertificateData(selectedMember) : null;
 
   return (
@@ -287,6 +291,7 @@ export default function CertificateLookupPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                <VerificationStageBadge stage={selectedMember.verificationStage} />
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${
                     isPaid
@@ -301,7 +306,50 @@ export default function CertificateLookupPage() {
                       <CheckCircle2 size={14} />
                       {isHi ? 'भुगतान सत्यापित' : 'Payment Verified'}
                     </>
-                  ) : isPending ? (
+                  ) : !isFullyVerified ? (
+            /* Awaiting Tehsil / District / Super Admin Verification */
+            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
+                <Clock size={28} />
+              </div>
+              <h3 className="text-lg font-black text-amber-950">
+                {verificationStage === 'REJECTED'
+                  ? isHi
+                    ? 'आवेदन सत्यापन अस्वीकृत किया गया'
+                    : 'Application Verification Rejected'
+                  : isHi
+                    ? 'बहु-स्तरीय सत्यापन प्रक्रियाधीन है'
+                    : 'Multi-Level Verification in Progress'}
+              </h3>
+              <p className="mx-auto max-w-xl text-xs sm:text-sm font-semibold text-amber-800 leading-relaxed">
+                {verificationStage === 'TEHSIL_PENDING'
+                  ? isHi
+                    ? 'आपका आवेदन वर्तमान में तहसील एडमिन के पास सत्यापन हेतु लंबित है। तहसील → जिला → सुपर एडमिन सत्यापन पूर्ण होने के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
+                    : 'Your application is awaiting Tehsil Admin verification. Certificate download unlocks after Tehsil → District → Super Admin approval.'
+                  : verificationStage === 'DISTRICT_PENDING'
+                    ? isHi
+                      ? 'तहसील सत्यापन पूर्ण हो चुका है। अब जिला एडमिन और फिर सुपर एडमिन सत्यापन के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
+                      : 'Tehsil verification is complete. Awaiting District Admin and Super Admin approval.'
+                    : verificationStage === 'SUPERADMIN_PENDING'
+                      ? isHi
+                        ? 'तहसील व जिला सत्यापन पूर्ण हो चुका है। अब सुपर एडमिन की अंतिम स्वीकृति प्रतीक्षित है।'
+                        : 'Tehsil and District verifications are complete. Awaiting final Super Admin approval.'
+                      : isHi
+                        ? 'आपका आवेदन अस्वीकृत कर दिया गया है। कृपया संबंधित एडमिन से संपर्क करें।'
+                        : 'Your application was rejected. Please contact the administrator for details.'}
+              </p>
+              {!isPaid && verificationStage !== 'REJECTED' && (
+                <button
+                  type="button"
+                  onClick={handleGoToPayment}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/20 hover:bg-primary-hover transition"
+                >
+                  <CreditCard size={18} />
+                  {isHi ? 'अभी ₹500 भुगतान करें' : 'Proceed to Pay ₹500'}
+                </button>
+              )}
+            </div>
+          ) : isPending ? (
                     <>
                       <Clock size={14} />
                       {isHi ? 'सत्यापन लंबित' : 'Verification Pending'}
@@ -324,10 +372,13 @@ export default function CertificateLookupPage() {
                 </button>
               </div>
             </div>
+            <div className="mt-5 border-t border-slate-100 pt-5">
+              <VerificationTimeline user={selectedMember} />
+            </div>
           </div>
 
-          {/* Paid -> Full Certificate Preview + Download Button */}
-          {isPaid && certData ? (
+          {/* Verified + Paid -> Full Certificate Preview + Download Button */}
+          {isFullyVerified && isPaid && certData ? (
             <div className="space-y-5">
               <div className="rounded-3xl border border-slate-200 bg-slate-100 p-3 sm:p-5">
                 <div className="mb-3 flex items-center justify-between px-1">
@@ -355,6 +406,49 @@ export default function CertificateLookupPage() {
                 <Download size={20} />
                 {downloading ? t.downloading : t.downloadCertificate}
               </button>
+            </div>
+          ) : !isFullyVerified ? (
+            /* Awaiting Tehsil / District / Super Admin Verification */
+            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
+                <Clock size={28} />
+              </div>
+              <h3 className="text-lg font-black text-amber-950">
+                {verificationStage === 'REJECTED'
+                  ? isHi
+                    ? 'आवेदन सत्यापन अस्वीकृत किया गया'
+                    : 'Application Verification Rejected'
+                  : isHi
+                    ? 'बहु-स्तरीय सत्यापन प्रक्रियाधीन है'
+                    : 'Multi-Level Verification in Progress'}
+              </h3>
+              <p className="mx-auto max-w-xl text-xs sm:text-sm font-semibold text-amber-800 leading-relaxed">
+                {verificationStage === 'TEHSIL_PENDING'
+                  ? isHi
+                    ? 'आपका आवेदन वर्तमान में तहसील एडमिन के पास सत्यापन हेतु लंबित है। तहसील → जिला → सुपर एडमिन सत्यापन पूर्ण होने के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
+                    : 'Your application is awaiting Tehsil Admin verification. Certificate download unlocks after Tehsil → District → Super Admin approval.'
+                  : verificationStage === 'DISTRICT_PENDING'
+                    ? isHi
+                      ? 'तहसील सत्यापन पूर्ण हो चुका है। अब जिला एडमिन और फिर सुपर एडमिन सत्यापन के बाद प्रमाण-पत्र डाउनलोड उपलब्ध होगा।'
+                      : 'Tehsil verification is complete. Awaiting District Admin and Super Admin approval.'
+                    : verificationStage === 'SUPERADMIN_PENDING'
+                      ? isHi
+                        ? 'तहसील व जिला सत्यापन पूर्ण हो चुका है। अब सुपर एडमिन की अंतिम स्वीकृति प्रतीक्षित है।'
+                        : 'Tehsil and District verifications are complete. Awaiting final Super Admin approval.'
+                      : isHi
+                        ? 'आपका आवेदन अस्वीकृत कर दिया गया है। कृपया संबंधित एडमिन से संपर्क करें।'
+                        : 'Your application was rejected. Please contact the administrator for details.'}
+              </p>
+              {!isPaid && verificationStage !== 'REJECTED' && (
+                <button
+                  type="button"
+                  onClick={handleGoToPayment}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-3.5 text-sm font-black text-white shadow-lg shadow-primary/20 hover:bg-primary-hover transition"
+                >
+                  <CreditCard size={18} />
+                  {isHi ? 'अभी ₹500 भुगतान करें' : 'Proceed to Pay ₹500'}
+                </button>
+              )}
             </div>
           ) : isPending ? (
             /* Pending -> Verification Pending notice + Payment Status link */

@@ -5,6 +5,7 @@ import AuditLog from "../models/auditLog.model";
 import type { AuthRequest } from "../middleware/auth.middleware";
 import { AppError } from "../utils/appError";
 import { findUserByIdOrRegId } from "./communityUser.controller";
+import { buildAreaScopeFilter, isAreaScopedAdmin } from "../utils/areaScope";
 
 // 1. Submit Payment Details (Applicant)
 export const submitPayment = async (
@@ -115,12 +116,23 @@ export const getMyPaymentStatus = async (
   });
 };
 
-// 3. Get All Payments for Super Admin Audit
+// 3. Get All Payments for Admin / Super Admin Audit (area-scoped for Tehsil/District Admins)
 export const getAllPayments = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ): Promise<void> => {
-  const payments = await Payment.find().sort({ createdAt: -1 }).lean();
+  const authReq = req as AuthRequest;
+  let paymentFilter: Record<string, unknown> = {};
+
+  if (isAreaScopedAdmin(authReq.user?.role)) {
+    const areaUsers = await User.find(buildAreaScopeFilter(authReq.user))
+      .select("_id")
+      .lean();
+    const areaUserIds = areaUsers.map((u) => u._id);
+    paymentFilter = { user: { $in: areaUserIds } };
+  }
+
+  const payments = await Payment.find(paymentFilter).sort({ createdAt: -1 }).lean();
 
   const formatted = payments.map((p) => ({
     id: p._id.toString(),

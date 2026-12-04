@@ -58,6 +58,8 @@ export const LoginPage: React.FC = () => {
       );
 
       if (userRole === 'SUPERADMIN') navigate('/superadmin/dashboard');
+      else if (userRole === 'TEHSIL_ADMIN') navigate('/tehsil-admin/dashboard');
+      else if (userRole === 'DISTRICT_ADMIN') navigate('/district-admin/dashboard');
       else if (userRole === 'ADMIN') navigate('/admin/dashboard');
       else navigate('/user/dashboard');
     } catch (err: any) {

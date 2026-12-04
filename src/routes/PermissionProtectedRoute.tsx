@@ -20,7 +20,13 @@ export const PermissionProtectedRoute: React.FC<PermissionProtectedRouteProps> =
   const allowed = hasPermission(role, permissions, permissionKey);
 
   if (!allowed) {
-    return <Navigate to="/admin/access-denied" replace />;
+    const deniedPath =
+      role === 'TEHSIL_ADMIN'
+        ? '/tehsil-admin/access-denied'
+        : role === 'DISTRICT_ADMIN'
+          ? '/district-admin/access-denied'
+          : '/admin/access-denied';
+    return <Navigate to={deniedPath} replace />;
   }
 
   return <>{children}</>;

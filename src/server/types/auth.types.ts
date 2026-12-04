@@ -4,13 +4,26 @@ import type { Types } from "mongoose";
 export const USER_ROLES = [
   "user",
   "admin",
+  "tehsil_admin",
+  "district_admin",
   "superadmin",
   "USER",
   "ADMIN",
+  "TEHSIL_ADMIN",
+  "DISTRICT_ADMIN",
   "SUPERADMIN",
 ] as const;
 export type UserRole = (typeof USER_ROLES)[number];
-export type CanonicalRole = "USER" | "ADMIN" | "SUPERADMIN";
+export type CanonicalRole = "USER" | "ADMIN" | "TEHSIL_ADMIN" | "DISTRICT_ADMIN" | "SUPERADMIN";
+
+export type VerificationStage =
+  | "TEHSIL_PENDING"
+  | "DISTRICT_PENDING"
+  | "SUPERADMIN_PENDING"
+  | "VERIFIED"
+  | "REJECTED";
+
+export type VerificationStepStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
 export interface AdminPermissions {
   dashboard: boolean;
@@ -60,6 +73,8 @@ export interface AuthenticatedUser {
   status?: string;
   permissions?: AdminPermissions;
   regId?: string;
+  assignedDistrict?: string;
+  assignedTehsil?: string;
 }
 
 export interface AuthRequest extends Request {

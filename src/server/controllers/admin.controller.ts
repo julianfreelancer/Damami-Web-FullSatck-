@@ -3,6 +3,7 @@ import User from "../models/user.model";
 import type { AuthRequest } from "../middleware/auth.middleware";
 import { toPublicUser } from "../utils/publicUser";
 import { AppError } from "../utils/appError";
+import { buildAreaScopeFilter, isAreaScopedAdmin, normalizeRole } from "../utils/areaScope";
 
 export const getAdminUsers = async (
   req: Request,
@@ -13,6 +14,7 @@ export const getAdminUsers = async (
     search,
     status,
     paymentStatus,
+    verificationStage,
     district,
     tehsil,
     village,
@@ -20,11 +22,14 @@ export const getAdminUsers = async (
     limit = 50,
   } = req.query;
 
-  const currentRole = authReq.user?.role?.toUpperCase();
+  const currentRole = normalizeRole(authReq.user?.role);
   const permissions = authReq.user?.permissions;
 
   // Granular Admin permission check for viewing unpaid users
-  if (currentRole === "ADMIN" && paymentStatus === "unpaid") {
+  if (
+    (currentRole === "ADMIN" || isAreaScopedAdmin(currentRole)) &&
+    paymentStatus === "unpaid"
+  ) {
     if (!permissions?.unpaidUsers) {
       throw new AppError(
         403,
@@ -33,17 +38,18 @@ export const getAdminUsers = async (
     }
   }
 
-  // Build MongoDB query filter
-  const filter: Record<string, unknown> = {};
+  // Enforce strict server-side area scoping for Tehsil & District Admins
+  const areaScope = buildAreaScopeFilter(authReq.user);
+  const filter: Record<string, unknown> = { ...areaScope };
 
-  if (district) {
-    filter.district = { $regex: new RegExp(`^${district}$`, "i") };
+  if (currentRole !== "TEHSIL_ADMIN" && currentRole !== "DISTRICT_ADMIN" && district) {
+    filter.district = { $regex: new RegExp(`^${String(district).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") };
   }
-  if (tehsil) {
-    filter.tehsil = { $regex: new RegExp(`^${tehsil}$`, "i") };
+  if (currentRole !== "TEHSIL_ADMIN" && tehsil) {
+    filter.tehsil = { $regex: new RegExp(`^${String(tehsil).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") };
   }
   if (village) {
-    filter.village = { $regex: new RegExp(`^${village}$`, "i") };
+    filter.village = { $regex: new RegExp(`^${String(village).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") };
   }
 
   if (status && status !== "all") {
@@ -54,6 +60,10 @@ export const getAdminUsers = async (
     filter.paymentStatus = paymentStatus;
   }
 
+  if (verificationStage && verificationStage !== "all") {
+    filter.verificationStage = verificationStage;
+  }
+
   if (search) {
     const q = String(search).trim();
     const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -62,6 +72,7 @@ export const getAdminUsers = async (
       { email: { $regex: escaped, $options: "i" } },
       { regId: { $regex: escaped, $options: "i" } },
       { district: { $regex: escaped, $options: "i" } },
+      { tehsil: { $regex: escaped, $options: "i" } },
       { mobile: { $regex: escaped, $options: "i" } },
       { fatherName: { $regex: escaped, $options: "i" } },
     ];
@@ -94,17 +105,49 @@ export const getAdminUsers = async (
 };
 
 export const getDashboardStats = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ): Promise<void> => {
-  const [totalUsers, paidUsers, unpaidUsers, downloadedUsers, activeAdmins] =
-    await Promise.all([
-      User.countDocuments({ status: { $ne: "disabled" } }),
-      User.countDocuments({ paymentStatus: "paid" }),
-      User.countDocuments({ paymentStatus: "unpaid" }),
-      User.countDocuments({ certificateDownloaded: true }),
-      User.countDocuments({ role: { $in: ["ADMIN", "admin", "SUPERADMIN", "superadmin"] }, status: { $ne: "disabled" } }),
-    ]);
+  const authReq = req as AuthRequest;
+  const areaScope = buildAreaScopeFilter(authReq.user);
+
+  const [
+    totalUsers,
+    paidUsers,
+    unpaidUsers,
+    downloadedUsers,
+    activeAdmins,
+    tehsilPendingCount,
+    districtPendingCount,
+    superAdminPendingCount,
+    verifiedCount,
+    rejectedCount,
+  ] = await Promise.all([
+    User.countDocuments({ ...areaScope, status: { $ne: "disabled" } }),
+    User.countDocuments({ ...areaScope, paymentStatus: "paid" }),
+    User.countDocuments({ ...areaScope, paymentStatus: "unpaid" }),
+    User.countDocuments({ ...areaScope, certificateDownloaded: true }),
+    User.countDocuments({
+      role: {
+        $in: [
+          "ADMIN",
+          "admin",
+          "TEHSIL_ADMIN",
+          "tehsil_admin",
+          "DISTRICT_ADMIN",
+          "district_admin",
+          "SUPERADMIN",
+          "superadmin",
+        ],
+      },
+      status: { $ne: "disabled" },
+    }),
+    User.countDocuments({ ...areaScope, verificationStage: "TEHSIL_PENDING" }),
+    User.countDocuments({ ...areaScope, verificationStage: "DISTRICT_PENDING" }),
+    User.countDocuments({ ...areaScope, verificationStage: "SUPERADMIN_PENDING" }),
+    User.countDocuments({ ...areaScope, verificationStage: "VERIFIED" }),
+    User.countDocuments({ ...areaScope, verificationStage: "REJECTED" }),
+  ]);
 
   const paymentRatio = totalUsers > 0 ? (paidUsers / totalUsers) * 100 : 0;
   const certificateRatio = paidUsers > 0 ? (downloadedUsers / paidUsers) * 100 : 0;
@@ -121,16 +164,24 @@ export const getDashboardStats = async (
       totalRevenue,
       paymentRatio: Math.round(paymentRatio * 10) / 10,
       certificateRatio: Math.round(certificateRatio * 10) / 10,
+      tehsilPendingCount,
+      districtPendingCount,
+      superAdminPendingCount,
+      verifiedCount,
+      rejectedCount,
     },
     message: "Dashboard statistics retrieved successfully",
   });
 };
 
 export const getAdminCertificates = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ): Promise<void> => {
-  const paidUsers = await User.find({ paymentStatus: "paid" })
+  const authReq = req as AuthRequest;
+  const areaScope = buildAreaScopeFilter(authReq.user);
+
+  const paidUsers = await User.find({ ...areaScope, paymentStatus: "paid" })
     .sort({ updatedAt: -1 })
     .select(
       "regId name fatherName caste gotra village tehsil district place registrationDate updatedAt certificateDownloadCount",

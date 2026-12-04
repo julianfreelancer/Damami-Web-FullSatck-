@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, Settings, KeyRound } from 'lucide-react';
+import { ShieldCheck, Settings, KeyRound, UserPlus, MapPin } from 'lucide-react';
 import { superAdminApi } from '../../../api/superAdmin.api';
 import type { AdminUser } from '../../../types/user.types';
 import type { AdminPermissions } from '../../../permissions/permissions.constants';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { AdminPermissionModal } from '../components/AdminPermissionModal';
 import { SetAdminCredentialsModal } from '../components/SetAdminCredentialsModal';
+import { AddAdminModal } from '../components/AddAdminModal';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { showAlert } from '../../../utils/alert';
@@ -17,6 +18,7 @@ export const SuperAdminAdminsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [managingAdmin, setManagingAdmin] = useState<AdminUser | null>(null);
   const [credModalAdmin, setCredModalAdmin] = useState<AdminUser | null>(null);
+  const [isAddAdminOpen, setIsAddAdminOpen] = useState(false);
 
   const fetchAdmins = () => {
     setLoading(true);
@@ -54,9 +56,20 @@ export const SuperAdminAdminsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-black text-slate-900">{t.adminManagement}</h2>
-        <p className="text-xs text-slate-500">{t.adminAdminsSubtitle}</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-black text-slate-900">{t.adminManagement}</h2>
+          <p className="text-xs text-slate-500">{t.adminAdminsSubtitle}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsAddAdminOpen(true)}
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-primary-hover transition"
+        >
+          <UserPlus size={16} />
+          {t.addAreaAdmin}
+        </button>
       </div>
 
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
@@ -67,24 +80,55 @@ export const SuperAdminAdminsPage: React.FC = () => {
                 <th className="p-4">{t.adminName}</th>
                 <th className="p-4">{t.email}</th>
                 <th className="p-4">{t.role}</th>
+                <th className="p-4">{t.assignedArea}</th>
                 <th className="p-4">{t.allStatuses}</th>
                 <th className="p-4 text-right">{t.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium">
-              {admins.map((adm) => (
+              {admins.map((adm) => {
+                const roleLabel =
+                  adm.role === 'SUPERADMIN'
+                    ? t.roleSuperAdmin
+                    : adm.role === 'TEHSIL_ADMIN'
+                      ? t.roleTehsilAdmin
+                      : adm.role === 'DISTRICT_ADMIN'
+                        ? t.roleDistrictAdmin
+                        : t.roleAdmin;
+
+                const roleBadgeClass =
+                  adm.role === 'SUPERADMIN'
+                    ? 'bg-rose-100 text-rose-800'
+                    : adm.role === 'DISTRICT_ADMIN'
+                      ? 'bg-indigo-100 text-indigo-800'
+                      : adm.role === 'TEHSIL_ADMIN'
+                        ? 'bg-teal-100 text-teal-800'
+                        : 'bg-sky-100 text-sky-800';
+
+                const areaText =
+                  adm.role === 'TEHSIL_ADMIN'
+                    ? [adm.assignedTehsil, adm.assignedDistrict].filter(Boolean).join(', ')
+                    : adm.role === 'DISTRICT_ADMIN'
+                      ? adm.assignedDistrict || '-'
+                      : adm.role === 'SUPERADMIN'
+                        ? 'All Areas'
+                        : '-';
+
+                return (
                 <tr key={adm.id} className="hover:bg-slate-50/70 transition">
                   <td className="p-4 font-bold text-slate-900">{adm.name}</td>
                   <td className="p-4 text-slate-600">{adm.email}</td>
                   <td className="p-4">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                        adm.role === 'SUPERADMIN'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-sky-100 text-sky-800'
-                      }`}
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${roleBadgeClass}`}
                     >
-                      {adm.role === 'SUPERADMIN' ? t.roleSuperAdmin : t.roleAdmin}
+                      {roleLabel}
+                    </span>
+                  </td>
+                  <td className="p-4">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
+                      <MapPin size={12} className="text-teal-700 shrink-0" />
+                      {areaText || '-'}
                     </span>
                   </td>
                   <td className="p-4">
@@ -103,7 +147,7 @@ export const SuperAdminAdminsPage: React.FC = () => {
                         {t.setCredentials}
                       </button>
 
-                      {adm.role === 'ADMIN' ? (
+                      {adm.role !== 'SUPERADMIN' ? (
                         <button
                           onClick={() => setManagingAdmin(adm)}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-extrabold text-teal-800 shadow-xs hover:bg-teal-100 transition"
@@ -119,11 +163,18 @@ export const SuperAdminAdminsPage: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
             </tbody>
           </table>
         </div>
       </div>
+
+      <AddAdminModal
+        isOpen={isAddAdminOpen}
+        onClose={() => setIsAddAdminOpen(false)}
+        onSuccess={fetchAdmins}
+      />
 
       <AdminPermissionModal
         isOpen={Boolean(managingAdmin)}

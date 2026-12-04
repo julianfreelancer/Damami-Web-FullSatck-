@@ -3,6 +3,7 @@ import { authApi } from '../api/auth.api';
 import {
   type AdminPermissions,
   DEFAULT_ADMIN_PERMISSIONS,
+  isAnyAdminRole,
   type UserRole,
 } from '../permissions/permissions.constants';
 
@@ -11,6 +12,8 @@ interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
+  assignedDistrict?: string;
+  assignedTehsil?: string;
 }
 
 interface AuthContextType {
@@ -41,12 +44,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<AuthUser | null>(() => {
     const savedRole =
       (localStorage.getItem('app_user_role') as UserRole) || 'USER';
+    const savedName = localStorage.getItem('app_user_name') || '';
+    const savedEmail = localStorage.getItem('app_user_email') || '';
+    const savedDistrict = localStorage.getItem('app_user_district') || '';
+    const savedTehsil = localStorage.getItem('app_user_tehsil') || '';
 
     if (savedRole === 'USER') {
       return {
         id: 'usr-01',
-        name: 'अतिथि (Guest User)',
-        email: 'user@damamisamaj.org',
+        name: savedName || 'अतिथि (Guest User)',
+        email: savedEmail || 'user@damamisamaj.org',
         role: 'USER',
       };
     }
@@ -54,11 +61,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     return {
       id: `usr-${savedRole.toLowerCase()}-01`,
       name:
-        savedRole === 'SUPERADMIN'
+        savedName ||
+        (savedRole === 'SUPERADMIN'
           ? 'सुपर एडमिन'
-          : 'रमेश शर्मा (एडमिन)',
-      email: `${savedRole.toLowerCase()}@damamisamaj.org`,
+          : savedRole === 'TEHSIL_ADMIN'
+            ? 'तहसील एडमिन'
+            : savedRole === 'DISTRICT_ADMIN'
+              ? 'जिला एडमिन'
+              : 'रमेश शर्मा (एडमिन)'),
+      email: savedEmail || `${savedRole.toLowerCase()}@damamisamaj.org`,
       role: savedRole,
+      assignedDistrict: savedDistrict,
+      assignedTehsil: savedTehsil,
     };
   });
 
@@ -94,6 +108,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 // console.log(res)
     setUser(res.user);
     setRole(res.user.role);
+    if (res.user.permissions) {
+      setPermissions(res.user.permissions);
+    }
 
     return res.user;
   };
@@ -105,6 +122,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // Clear frontend authentication state
       localStorage.removeItem('auth_token');
       localStorage.removeItem('app_user_role');
+      localStorage.removeItem('app_user_name');
+      localStorage.removeItem('app_user_email');
+      localStorage.removeItem('app_user_district');
+      localStorage.removeItem('app_user_tehsil');
 
       setRole('USER');
 
@@ -147,8 +168,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         user,
         role,
         permissions,
-        isAuthenticated:
-          role === 'ADMIN' || role === 'SUPERADMIN',
+        isAuthenticated: isAnyAdminRole(role),
         login,
         logout,
         switchRole,

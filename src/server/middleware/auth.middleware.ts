@@ -19,7 +19,7 @@ export const authenticate = async (
     if (payload.purpose !== "access" || !payload.sub)
       throw new AppError(401, "Invalid access token");
     const user = await User.findById(payload.sub)
-      .select("name email profilePic role emailVerified status permissions regId")
+      .select("name email profilePic role emailVerified status permissions regId assignedDistrict assignedTehsil")
       .lean();
     if (!user || user.status === "disabled" || user.status === "inactive")
       throw new AppError(401, "Authentication required");
@@ -41,7 +41,7 @@ export const authenticateOptional = async (
       const payload = verifyAccessToken(token);
       if (payload.purpose === "access" && payload.sub) {
         const user = await User.findById(payload.sub)
-          .select("name email profilePic role emailVerified status permissions regId")
+          .select("name email profilePic role emailVerified status permissions regId assignedDistrict assignedTehsil")
           .lean();
         if (user && user.status !== "disabled" && user.status !== "inactive") {
           (req as AuthRequest).user = user as unknown as AuthRequest["user"];
@@ -63,10 +63,14 @@ export const authorize =
     }
     const userRoleUpper = user.role.toUpperCase();
     const allowedUpper = roles.map((r) => r.toUpperCase());
-    // SUPERADMIN always inherits ADMIN permissions unless explicitly excluded
+    // SUPERADMIN always inherits permissions; ADMIN matches TEHSIL_ADMIN and DISTRICT_ADMIN
+    const isAdminAliasMatch =
+      allowedUpper.includes("ADMIN") &&
+      (userRoleUpper === "TEHSIL_ADMIN" || userRoleUpper === "DISTRICT_ADMIN");
     if (
       userRoleUpper === "SUPERADMIN" ||
-      allowedUpper.includes(userRoleUpper)
+      allowedUpper.includes(userRoleUpper) ||
+      isAdminAliasMatch
     ) {
       return next();
     }

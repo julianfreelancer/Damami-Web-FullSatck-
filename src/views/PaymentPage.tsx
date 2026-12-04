@@ -88,6 +88,9 @@ export default function PaymentPage() {
 
   const isPaid = userData?.paymentStatus === 'paid';
   const isPending = userData?.paymentStatus === 'pending';
+  const isFullyVerified =
+    !userData?.verificationStage || userData.verificationStage === 'VERIFIED';
+  const canDownloadCertificate = isPaid && isFullyVerified;
 
   const certData = buildCertificateData({
     ...userData,
@@ -539,14 +542,14 @@ export default function PaymentPage() {
 
           {/* ================= DOWNLOAD ================= */}
           <button
-            disabled={!isPaid || downloading}
+            disabled={!canDownloadCertificate || downloading}
             onClick={downloadCertificate}
-            className={`group flex w-full items-center justify-center gap-2.5 rounded-2xl px-5 py-3.5 sm:py-4 text-sm sm:text-base font-black transition-all duration-200 ${isPaid && !downloading
+            className={`group flex w-full items-center justify-center gap-2.5 rounded-2xl px-5 py-3.5 sm:py-4 text-sm sm:text-base font-black transition-all duration-200 ${canDownloadCertificate && !downloading
                 ? "bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary-hover hover:shadow-xl hover:-translate-y-0.5"
                 : "cursor-not-allowed bg-slate-200 text-slate-400"
               }`}
           >
-            {isPaid ? (
+            {canDownloadCertificate ? (
               <Download
                 size={19}
                 className="transition-transform group-hover:translate-y-0.5"
@@ -557,12 +560,28 @@ export default function PaymentPage() {
 
             {downloading
               ? t.downloading
-              : isPaid
+              : canDownloadCertificate
                 ? t.downloadCertificate
-                : isPending
-                ? 'सत्यापन लंबित - प्रमाण-पत्र लॉक है'
-                : t.downloadLocked}
+                : isPaid && !isFullyVerified
+                  ? (language === 'hi'
+                      ? 'तहसील / जिला / सुपर एडमिन सत्यापन लंबित है'
+                      : 'Awaiting Tehsil / District / Super Admin Verification')
+                  : isPending
+                    ? 'सत्यापन लंबित - प्रमाण-पत्र लॉक है'
+                    : t.downloadLocked}
           </button>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => navigate('/status')}
+              className="text-xs font-extrabold text-primary hover:underline"
+            >
+              {language === 'hi'
+                ? 'मोबाइल नंबर से सत्यापन स्थिति (तहसील → जिला → सुपर एडमिन) जांचें →'
+                : 'Track Tehsil → District → Super Admin verification status by mobile →'}
+            </button>
+          </div>
         </main>
       </div>
     </div>

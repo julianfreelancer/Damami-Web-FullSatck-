@@ -1,16 +1,26 @@
 import React from 'react';
 import { NavLink, useNavigate } from '@/lib/router';
-import { Languages, LogOut, LogIn, LayoutDashboard, Download } from 'lucide-react';
+import { Languages, LogOut, LogIn, LayoutDashboard, Download, SearchCheck } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { isAnyAdminRole } from '../../permissions/permissions.constants';
+import { getDashboardPathForRole } from '../../routes/RoleProtectedRoute';
 
 export const Header: React.FC = () => {
   const navigate = useNavigate();
   const { user, role, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
 
-  const isDashboardRole = role === 'ADMIN' || role === 'SUPERADMIN';
+  const isDashboardRole = isAnyAdminRole(role);
+  const roleLabel =
+    role === 'SUPERADMIN'
+      ? t.roleSuperAdmin
+      : role === 'TEHSIL_ADMIN'
+        ? t.roleTehsilAdmin
+        : role === 'DISTRICT_ADMIN'
+          ? t.roleDistrictAdmin
+          : t.roleAdmin;
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -73,6 +83,21 @@ export const Header: React.FC = () => {
         {/* Right Action Bar */}
         <div className="flex items-center gap-2 sm:gap-3">
 
+          {/* Public Mobile Status Check Link */}
+          <NavLink
+            to="/status"
+            className={({ isActive }) =>
+              `inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 sm:px-3.5 py-2 text-xs font-extrabold shadow-2xs transition ${
+                isActive
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`
+            }
+          >
+            <SearchCheck size={14} />
+            <span>{t.navCheckStatus}</span>
+          </NavLink>
+
           {/* User Certificate Download Page Link */}
           <NavLink
             to="/certificate"
@@ -129,19 +154,11 @@ export const Header: React.FC = () => {
             <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
 
               <NavLink
-                to={
-                  role === 'SUPERADMIN'
-                    ? '/superadmin/dashboard'
-                    : '/admin/dashboard'
-                }
+                to={getDashboardPathForRole(role)}
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary/10 px-3 py-2 text-xs font-extrabold text-primary hover:bg-primary/20"
               >
                 <LayoutDashboard size={14} />
-                <span>
-                  {role === 'SUPERADMIN'
-                    ? t.roleSuperAdmin
-                    : t.roleAdmin}
-                </span>
+                <span>{roleLabel}</span>
               </NavLink>
 
               {/* Logout */}

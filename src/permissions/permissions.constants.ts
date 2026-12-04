@@ -9,7 +9,17 @@ export type PermissionKey =
   | 'analytics'
   | 'updateUser';
 
-export type UserRole = 'USER' | 'ADMIN' | 'SUPERADMIN';
+export type UserRole = 'USER' | 'ADMIN' | 'TEHSIL_ADMIN' | 'DISTRICT_ADMIN' | 'SUPERADMIN';
+
+export const isSubAdminRole = (role?: string | null): boolean => {
+  const upper = role?.toUpperCase();
+  return upper === 'ADMIN' || upper === 'TEHSIL_ADMIN' || upper === 'DISTRICT_ADMIN';
+};
+
+export const isAnyAdminRole = (role?: string | null): boolean => {
+  const upper = role?.toUpperCase();
+  return upper === 'SUPERADMIN' || isSubAdminRole(upper);
+};
 
 export interface AdminPermissions {
   dashboard: boolean;

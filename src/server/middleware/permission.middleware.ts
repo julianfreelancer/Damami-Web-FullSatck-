@@ -17,8 +17,12 @@ export const requirePermission = (permissionKey: PermissionKey) => {
       return next();
     }
 
-    // Admin must have the explicit permission granted
-    if (role === "ADMIN") {
+    // Sub-admins (ADMIN, TEHSIL_ADMIN, DISTRICT_ADMIN) must have explicit permission
+    if (
+      role === "ADMIN" ||
+      role === "TEHSIL_ADMIN" ||
+      role === "DISTRICT_ADMIN"
+    ) {
       const hasPerm = user.permissions && Boolean(user.permissions[permissionKey]);
       if (hasPerm) {
         return next();
