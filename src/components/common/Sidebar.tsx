@@ -47,7 +47,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { path: '/superadmin/certificates', labelKey: t.certificates, icon: <FileCheck size={18} /> },
     { path: '/superadmin/payments', labelKey: t.payments, icon: <CreditCard size={18} /> },
     { path: '/superadmin/admins', labelKey: t.adminManagement, icon: <UserCheck size={18} /> },
-    { path: '/superadmin/permissions', labelKey: t.adminPermissions, icon: <ShieldCheck size={18} /> },
     { path: '/superadmin/analytics', labelKey: t.analytics, icon: <BarChart3 size={18} /> },
     { path: '/superadmin/audit-logs', labelKey: t.auditLogs, icon: <Activity size={18} /> },
   ];
