@@ -6,6 +6,18 @@ import { EmptyState } from '../common/EmptyState';
 import { SearchBar } from '../common/SearchBar';
 import { FilterDropdown } from '../common/FilterDropdown';
 import { Pagination } from '../common/Pagination';
+import {
+  ACTIONS_TD_CLASS,
+  REG_ID_TD_CLASS,
+  StatusPill,
+  TABLE_CARD_CLASS,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../common/TablePrimitives';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { CertificatePreviewModal } from './CertificatePreviewModal';
@@ -243,36 +255,36 @@ export const CertificatesListView: React.FC<CertificatesListViewProps> = ({
       {filteredCerts.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className={TABLE_CARD_CLASS}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+            <table className={TABLE_CLASS}>
+              <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className="p-4">{t.regId}</th>
-                  <th className="p-4">{t.name}</th>
-                  <th className="p-4">{t.cityDistrict}</th>
-                  <th className="p-4">{t.issuedDate}</th>
-                  <th className="p-4 text-center">{t.downloadsCount}</th>
-                  <th className="p-4 text-right">{t.actions}</th>
+                  <th className={TH_CLASS}>{t.regId}</th>
+                  <th className={TH_CLASS}>{t.name}</th>
+                  <th className={TH_CLASS}>{t.cityDistrict}</th>
+                  <th className={TH_CLASS}>{t.issuedDate}</th>
+                  <th className={`${TH_CLASS} text-center`}>{t.downloadsCount}</th>
+                  <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className={TBODY_CLASS}>
                 {paginatedCerts.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/70 transition">
-                    <td className="p-4 font-bold text-teal-800">{c.regId}</td>
-                    <td className="p-4 font-bold text-slate-800">{c.userName}</td>
-                    <td className="p-4 text-slate-600">{c.district}</td>
-                    <td className="p-4 text-slate-600">{c.issuedDate}</td>
-                    <td className="p-4 text-center">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-3 py-1 text-xs font-black text-teal-700 border border-teal-200">
-                        {downloadBadgeIcon || <Download size={14} />} {c.downloadCount} {t.downloadsTimes}
-                      </span>
+                  <tr key={c.id} className={TR_CLASS}>
+                    <td className={REG_ID_TD_CLASS}>{c.regId}</td>
+                    <td className={`${TD_CLASS} font-bold text-slate-900 whitespace-nowrap`}>{c.userName}</td>
+                    <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{c.district}</td>
+                    <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{c.issuedDate}</td>
+                    <td className={`${TD_CLASS} text-center whitespace-nowrap`}>
+                      <StatusPill tone="teal" icon={downloadBadgeIcon || <Download size={13} />}>
+                        {c.downloadCount} {t.downloadsTimes}
+                      </StatusPill>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className={ACTIONS_TD_CLASS}>
                       <button
                         type="button"
                         onClick={() => setSelectedCert(c)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-teal-800 transition"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 transition"
                       >
                         {actionIcon || <Eye size={14} />}
                         {t.downloadCertificate}

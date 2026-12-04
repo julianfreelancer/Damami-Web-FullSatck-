@@ -16,6 +16,17 @@ import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
 import { Modal } from '../../../components/common/Modal';
 import { Pagination } from '../../../components/common/Pagination';
+import {
+  ACTIONS_TD_CLASS,
+  StatusPill,
+  TABLE_CARD_CLASS,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../../../components/common/TablePrimitives';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 export const SuperAdminAuditLogsPage: React.FC = () => {
@@ -68,40 +79,28 @@ export const SuperAdminAuditLogsPage: React.FC = () => {
     switch (action) {
       case 'USER_PAYMENT_STATUS_UPDATED':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
-            <CheckCircle2 size={12} /> {t.payments}
-          </span>
+          <StatusPill tone="emerald" icon={<CheckCircle2 size={12} />}>
+            {t.payments}
+          </StatusPill>
         );
       case 'PERMISSIONS_UPDATED':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-bold text-purple-800 border border-purple-200">
-            <ShieldAlert size={12} /> {t.adminPermissions}
-          </span>
+          <StatusPill tone="purple" icon={<ShieldAlert size={12} />}>
+            {t.adminPermissions}
+          </StatusPill>
         );
       case 'USER_PROMOTED_TO_ADMIN':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800 border border-sky-200">
-            <UserCheck size={12} /> {t.adminManagement}
-          </span>
+          <StatusPill tone="sky" icon={<UserCheck size={12} />}>
+            {t.adminManagement}
+          </StatusPill>
         );
       case 'ADMIN_ROLE_REVOKED':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 border border-amber-200">
-            {t.roleAdmin}
-          </span>
-        );
+        return <StatusPill tone="amber">{t.roleAdmin}</StatusPill>;
       case 'USER_DELETED':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800 border border-rose-200">
-            {t.delete}
-          </span>
-        );
+        return <StatusPill tone="rose">{t.delete}</StatusPill>;
       default:
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800 border border-slate-200">
-            {action}
-          </span>
-        );
+        return <StatusPill tone="slate">{action}</StatusPill>;
     }
   };
 
@@ -170,23 +169,23 @@ export const SuperAdminAuditLogsPage: React.FC = () => {
       ) : filteredLogs.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className={TABLE_CARD_CLASS}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+            <table className={TABLE_CLASS}>
+              <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className="p-4">{t.timestamp}</th>
-                  <th className="p-4">{t.actions}</th>
-                  <th className="p-4">{t.actor}</th>
-                  <th className="p-4">{t.remarks}</th>
-                  <th className="p-4">IP Address</th>
-                  <th className="p-4 text-right">{t.diffs}</th>
+                  <th className={TH_CLASS}>{t.timestamp}</th>
+                  <th className={TH_CLASS}>{t.actions}</th>
+                  <th className={TH_CLASS}>{t.actor}</th>
+                  <th className={TH_CLASS}>{t.remarks}</th>
+                  <th className={TH_CLASS}>IP Address</th>
+                  <th className={`${TH_CLASS} text-right`}>{t.diffs}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className={TBODY_CLASS}>
                 {filteredLogs.map((log) => (
-                  <tr key={log._id} className="hover:bg-slate-50/70 transition">
-                    <td className="p-4 text-xs font-semibold text-slate-500 whitespace-nowrap">
+                  <tr key={log._id} className={TR_CLASS}>
+                    <td className={`${TD_CLASS} text-xs font-semibold text-slate-500 whitespace-nowrap`}>
                       <div className="flex items-center gap-1.5">
                         <Clock size={13} className="text-teal-700" />
                         {new Date(log.createdAt).toLocaleString(language === 'hi' ? 'hi-IN' : 'en-US', {
@@ -195,8 +194,8 @@ export const SuperAdminAuditLogsPage: React.FC = () => {
                         })}
                       </div>
                     </td>
-                    <td className="p-4 whitespace-nowrap">{getActionBadge(log.action)}</td>
-                    <td className="p-4">
+                    <td className={`${TD_CLASS} whitespace-nowrap`}>{getActionBadge(log.action)}</td>
+                    <td className={TD_CLASS}>
                       <div>
                         <p className="font-bold text-slate-900 text-xs">{log.actorEmail || 'System'}</p>
                         <span className="text-[10px] font-extrabold text-teal-700 uppercase bg-teal-50 px-1.5 py-0.5 rounded">
@@ -204,17 +203,18 @@ export const SuperAdminAuditLogsPage: React.FC = () => {
                         </span>
                       </div>
                     </td>
-                    <td className="p-4 text-xs text-slate-700 max-w-xs truncate" title={log.remarks}>
+                    <td className={`${TD_CLASS} text-xs text-slate-700 max-w-xs truncate`} title={log.remarks}>
                       {log.remarks || '-'}
                     </td>
-                    <td className="p-4 font-mono text-[11px] text-slate-500">
+                    <td className={`${TD_CLASS} font-mono text-[11px] text-slate-500 whitespace-nowrap`}>
                       {log.ip || '127.0.0.1'}
                     </td>
-                    <td className="p-4 text-right">
+                    <td className={ACTIONS_TD_CLASS}>
                       {(log.previousValue || log.newValue) ? (
                         <button
+                          type="button"
                           onClick={() => setSelectedLog(log)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800 hover:bg-teal-100 transition shadow-2xs"
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-100 transition shadow-2xs"
                           title={t.viewDetails}
                         >
                           <Eye size={13} /> {t.diffs}

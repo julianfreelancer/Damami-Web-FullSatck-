@@ -8,6 +8,18 @@ import { Pagination } from '../../../components/common/Pagination';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
 import { VerificationStageBadge } from '../../../components/common/VerificationStageBadge';
+import {
+  ACTIONS_TD_CLASS,
+  REG_ID_TD_CLASS,
+  StatusPill,
+  TABLE_CARD_CLASS,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../../../components/common/TablePrimitives';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { hasPermission } from '../../../permissions/permission.utils';
@@ -294,48 +306,55 @@ export const AdminUsersPage: React.FC = () => {
       ) : users.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className={TABLE_CARD_CLASS}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+            <table className={TABLE_CLASS}>
+              <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className="p-4">{t.regId}</th>
-                  <th className="p-4">{t.name}</th>
-                  <th className="p-4">{t.fatherName}</th>
-                  <th className="p-4">{t.cityDistrict}</th>
-                  <th className="p-4">{t.tehsilLabel}</th>
-                  <th className="p-4">{t.verificationStatus}</th>
-                  <th className="p-4">{t.paymentStatus}</th>
-                  <th className="p-4 text-right">{t.actions}</th>
+                  <th className={TH_CLASS}>{t.regId}</th>
+                  <th className={TH_CLASS}>{t.name}</th>
+                  <th className={TH_CLASS}>{t.fatherName}</th>
+                  <th className={TH_CLASS}>{t.cityDistrict}</th>
+                  <th className={TH_CLASS}>{t.tehsilLabel}</th>
+                  <th className={TH_CLASS}>{t.verificationStatus}</th>
+                  <th className={TH_CLASS}>{t.paymentStatus}</th>
+                  <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className={TBODY_CLASS}>
                 {paginatedUsers.map((u) => {
                   const allowVerify = canActorVerifyUser(role, u);
                   const allowReject = canActorRejectUser(role, u);
                   return (
-                  <tr key={u.id} className="hover:bg-slate-50/70 transition">
-                    <td className="p-4 font-bold text-teal-800">{u.regId}</td>
-                    <td className="p-4 font-bold text-slate-800">{u.name}</td>
-                    <td className="p-4 text-slate-600">{u.fatherName}</td>
-                    <td className="p-4 text-slate-600">{u.district}</td>
-                    <td className="p-4 text-slate-600 text-xs">{u.tehsil || '-'}</td>
-                    <td className="p-4">
+                  <tr key={u.id} className={TR_CLASS}>
+                    <td className={REG_ID_TD_CLASS}>{u.regId}</td>
+                    <td className={`${TD_CLASS} font-bold text-slate-900 whitespace-nowrap`}>{u.name}</td>
+                    <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{u.fatherName || '-'}</td>
+                    <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{u.district || '-'}</td>
+                    <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{u.tehsil || '-'}</td>
+                    <td className={`${TD_CLASS} whitespace-nowrap`}>
                       <VerificationStageBadge stage={u.verificationStage} />
                     </td>
-                    <td className="p-4">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                    <td className={`${TD_CLASS} whitespace-nowrap`}>
+                      <StatusPill
+                        tone={
                           u.paymentStatus === 'paid'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
+                            ? 'emerald'
+                            : u.paymentStatus === 'pending'
+                              ? 'amber'
+                              : 'rose'
+                        }
+                        showDot
                       >
-                        {u.paymentStatus === 'paid' ? t.paid : t.unpaid}
-                      </span>
+                        {u.paymentStatus === 'paid'
+                          ? t.paid
+                          : u.paymentStatus === 'pending'
+                            ? t.pending
+                            : t.unpaid}
+                      </StatusPill>
                     </td>
-                    <td className="p-4 text-right">
-                      <div className="inline-flex items-center gap-1.5">
+                    <td className={ACTIONS_TD_CLASS}>
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         {allowVerify && (
                           <button
                             type="button"
@@ -348,7 +367,7 @@ export const AdminUsersPage: React.FC = () => {
                                 onSuccess: () => fetchUsers(),
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700 transition"
+                            className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition"
                           >
                             <CheckCircle2 size={13} />
                             <span>{t.verifyAction}</span>
@@ -366,15 +385,16 @@ export const AdminUsersPage: React.FC = () => {
                                 onSuccess: () => fetchUsers(),
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-extrabold text-rose-700 hover:bg-rose-100 transition"
+                            className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
                           >
                             <XCircle size={13} />
                             <span>{t.rejectAction}</span>
                           </button>
                         )}
                         <button
+                          type="button"
                           onClick={() => navigate(`${userDetailBasePath}/${u.id}`)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-xs hover:bg-slate-100 transition"
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-100 transition"
                           title={t.viewDetails}
                         >
                           <Eye size={14} className="text-teal-700" />
@@ -383,8 +403,9 @@ export const AdminUsersPage: React.FC = () => {
 
                         {canUpdate && (
                           <button
+                            type="button"
                             onClick={() => navigate(`${userDetailBasePath}/${u.id}?edit=true`)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-extrabold text-teal-800 shadow-xs hover:bg-teal-100 transition"
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 shadow-xs hover:bg-teal-100 transition"
                             title={t.editUser}
                           >
                             <Edit3 size={14} />

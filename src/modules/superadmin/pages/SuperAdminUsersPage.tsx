@@ -8,6 +8,18 @@ import { FilterDropdown } from '../../../components/common/FilterDropdown';
 import { Pagination } from '../../../components/common/Pagination';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
+import {
+  ACTIONS_TD_CLASS,
+  REG_ID_TD_CLASS,
+  StatusPill,
+  TABLE_CARD_CLASS,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../../../components/common/TablePrimitives';
 import { VerificationStageBadge } from '../../../components/common/VerificationStageBadge';
 import { UserFormModal } from '../components/UserFormModal';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -366,33 +378,33 @@ export const SuperAdminUsersPage: React.FC = () => {
       ) : users.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className={TABLE_CARD_CLASS}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+            <table className={TABLE_CLASS}>
+              <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className="p-4">{t.regId}</th>
-                  <th className="p-4">{t.name}</th>
-                  <th className="p-4">{t.fatherName}</th>
-                  <th className="p-4">{t.cityDistrict}</th>
-                  <th className="p-4">{t.tehsilLabel}</th>
-                  <th className="p-4">{t.verificationStatus}</th>
-                  <th className="p-4">{t.paymentStatus}</th>
-                  <th className="p-4 text-right">{t.actions}</th>
+                  <th className={TH_CLASS}>{t.regId}</th>
+                  <th className={TH_CLASS}>{t.name}</th>
+                  <th className={TH_CLASS}>{t.fatherName}</th>
+                  <th className={TH_CLASS}>{t.cityDistrict}</th>
+                  <th className={TH_CLASS}>{t.tehsilLabel}</th>
+                  <th className={TH_CLASS}>{t.verificationStatus}</th>
+                  <th className={TH_CLASS}>{t.paymentStatus}</th>
+                  <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className={TBODY_CLASS}>
                 {paginatedUsers.map((u) => {
                   const allowVerify = canActorVerifyUser('SUPERADMIN', u);
                   const allowReject = canActorRejectUser('SUPERADMIN', u);
                   return (
-                  <tr key={u.id} className="hover:bg-slate-50/70 transition">
-                    <td className="p-4 font-bold text-teal-800">{u.regId}</td>
-                    <td className="p-4 font-bold text-slate-800">{u.name}</td>
-                    <td className="p-4 text-slate-600">{u.fatherName}</td>
-                    <td className="p-4 text-slate-600">{u.district}</td>
-                    <td className="p-4 text-slate-600 text-xs">{u.tehsil || '-'}</td>
-                    <td className="p-4">
+                  <tr key={u.id} className={TR_CLASS}>
+                    <td className={REG_ID_TD_CLASS}>{u.regId}</td>
+                    <td className={`${TD_CLASS} font-bold text-slate-900 whitespace-nowrap`}>{u.name}</td>
+                    <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{u.fatherName || '-'}</td>
+                    <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{u.district || '-'}</td>
+                    <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{u.tehsil || '-'}</td>
+                    <td className={`${TD_CLASS} whitespace-nowrap`}>
                       <div className="flex flex-col items-start gap-1">
                         <VerificationStageBadge stage={u.verificationStage} />
                         {allowVerify && (
@@ -407,7 +419,7 @@ export const SuperAdminUsersPage: React.FC = () => {
                                 onSuccess: () => fetchUsers(),
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-emerald-700 transition"
+                            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-emerald-700 transition"
                           >
                             <CheckCircle2 size={11} />
                             {t.verifyAction}
@@ -415,28 +427,29 @@ export const SuperAdminUsersPage: React.FC = () => {
                         )}
                       </div>
                     </td>
-                    <td className="p-4">
+                    <td className={`${TD_CLASS} whitespace-nowrap`}>
                       <div className="flex flex-col gap-1 items-start">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        <StatusPill
+                          tone={
                             u.paymentStatus === 'paid'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'emerald'
                               : u.paymentStatus === 'pending'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-rose-100 text-rose-800'
-                          }`}
+                                ? 'amber'
+                                : 'rose'
+                          }
+                          showDot
                         >
                           {u.paymentStatus === 'paid'
                             ? t.paid
                             : u.paymentStatus === 'pending'
-                            ? t.pending
-                            : t.unpaid}
-                        </span>
+                              ? t.pending
+                              : t.unpaid}
+                        </StatusPill>
                         {u.paymentStatus !== 'paid' ? (
                           <button
                             type="button"
                             onClick={() => handleVerifyPayment(u)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2 py-0.5 rounded-md transition shadow-2xs mt-0.5"
+                            className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2 py-0.5 rounded-md transition shadow-2xs mt-0.5"
                             title={t.verifyPayment}
                           >
                             <CheckCircle2 size={12} />
@@ -446,7 +459,7 @@ export const SuperAdminUsersPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleMarkUnpaid(u)}
-                            className="text-[10px] font-semibold text-slate-400 hover:text-rose-600 transition"
+                            className="text-[10px] font-semibold text-slate-400 hover:text-rose-600 transition whitespace-nowrap"
                             title={t.unpaid}
                           >
                             {t.unpaid}
@@ -454,7 +467,7 @@ export const SuperAdminUsersPage: React.FC = () => {
                         )}
                       </div>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className={ACTIONS_TD_CLASS}>
                       <div className="inline-flex items-center gap-1.5">
                         {allowReject && (
                           <button

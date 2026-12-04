@@ -15,6 +15,17 @@ import type { UserRecord, DashboardStats } from '../../../types/user.types';
 import { StatCard } from '../../../components/common/StatCard';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { Modal } from '../../../components/common/Modal';
+import {
+  ACTIONS_TD_CLASS,
+  REG_ID_TD_CLASS,
+  StatusPill,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../../../components/common/TablePrimitives';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { hasPermission } from '../../../permissions/permission.utils';
@@ -159,41 +170,49 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+          <table className={TABLE_CLASS}>
+            <thead className={THEAD_CLASS}>
               <tr>
-                <th className="p-4">{t.regId}</th>
-                <th className="p-4">{t.name}</th>
-                <th className="p-4">{t.cityDistrict}</th>
-                <th className="p-4">{t.paymentStatus}</th>
-                <th className="p-4 text-right">{t.actions}</th>
+                <th className={TH_CLASS}>{t.regId}</th>
+                <th className={TH_CLASS}>{t.name}</th>
+                <th className={TH_CLASS}>{t.cityDistrict}</th>
+                <th className={TH_CLASS}>{t.paymentStatus}</th>
+                <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-medium">
+            <tbody className={TBODY_CLASS}>
               {users.map((u) => (
-                <tr key={u.id} className="hover:bg-slate-50/70 transition">
-                  <td className="p-4 font-bold text-teal-800">{u.regId}</td>
-                  <td className="p-4 font-bold text-slate-800">{u.name}</td>
-                  <td className="p-4 text-slate-600">{u.district}</td>
-                  <td className="p-4">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                <tr key={u.id} className={TR_CLASS}>
+                  <td className={REG_ID_TD_CLASS}>{u.regId}</td>
+                  <td className={`${TD_CLASS} font-bold text-slate-900 whitespace-nowrap`}>{u.name}</td>
+                  <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{u.district}</td>
+                  <td className={`${TD_CLASS} whitespace-nowrap`}>
+                    <StatusPill
+                      tone={
                         u.paymentStatus === 'paid'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
+                          ? 'emerald'
+                          : u.paymentStatus === 'pending'
+                            ? 'amber'
+                            : 'rose'
+                      }
+                      showDot
                     >
-                      {u.paymentStatus === 'paid' ? t.paid : t.unpaid}
-                    </span>
+                      {u.paymentStatus === 'paid'
+                        ? t.paid
+                        : u.paymentStatus === 'pending'
+                          ? t.pending
+                          : t.unpaid}
+                    </StatusPill>
                   </td>
-                  <td className="p-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                  <td className={ACTIONS_TD_CLASS}>
+                    <div className="inline-flex items-center justify-end gap-2">
                       <button
+                        type="button"
                         onClick={() => navigate(`/admin/users/${u.id}`)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50"
                         title={t.viewDetails}
                       >
-                        <Eye size={14} />
+                        <Eye size={14} className="text-teal-700" />
                         <span>{t.viewDetails}</span>
                       </button>
                     </div>

@@ -10,6 +10,16 @@ import {
 } from 'lucide-react';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
+import {
+  StatusPill,
+  TABLE_CARD_CLASS,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../../../components/common/TablePrimitives';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { adminApi } from '../../../api/admin.api';
 import type { PaymentRecord } from '../../../api/payment.api';
@@ -148,20 +158,20 @@ export const AdminPaymentsPage: React.FC = () => {
       {filteredPayments.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className={TABLE_CARD_CLASS}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+            <table className={TABLE_CLASS}>
+              <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className="p-4">{t.txnRef}</th>
-                  <th className="p-4">{t.name}</th>
-                  <th className="p-4">{t.method}</th>
-                  <th className="p-4">{t.amount}</th>
-                  <th className="p-4">{t.date}</th>
-                  <th className="p-4 text-right">{t.paymentStatus}</th>
+                  <th className={TH_CLASS}>{t.txnRef}</th>
+                  <th className={TH_CLASS}>{t.name}</th>
+                  <th className={TH_CLASS}>{t.method}</th>
+                  <th className={TH_CLASS}>{t.amount}</th>
+                  <th className={TH_CLASS}>{t.date}</th>
+                  <th className={`${TH_CLASS} text-right`}>{t.paymentStatus}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className={TBODY_CLASS}>
                 {filteredPayments.map((p, idx) => {
                   const isVerified =
                     p.verificationStatus === 'VERIFIED' ||
@@ -171,29 +181,29 @@ export const AdminPaymentsPage: React.FC = () => {
                   const isPending = !isVerified && !isRejected;
 
                   return (
-                    <tr key={p.id || p.transactionRef || idx} className="hover:bg-slate-50/70 transition">
-                      <td className="p-4 font-mono font-bold text-slate-800 text-xs">
+                    <tr key={p.id || p.transactionRef || idx} className={TR_CLASS}>
+                      <td className={`${TD_CLASS} font-mono font-bold text-slate-800 text-xs whitespace-nowrap`}>
                         {p.transactionRef || p.regId || '-'}
                       </td>
-                      <td className="p-4 font-bold text-teal-800">{p.userName || '-'}</td>
-                      <td className="p-4 text-slate-600 text-xs">{p.method || 'UPI / QR'}</td>
-                      <td className="p-4 font-black text-slate-900">₹ {p.amount || 500}</td>
-                      <td className="p-4 text-slate-500 text-xs">{p.paymentDate || '-'}</td>
-                      <td className="p-4 text-right">
+                      <td className={`${TD_CLASS} font-bold text-teal-800 whitespace-nowrap`}>{p.userName || '-'}</td>
+                      <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{p.method || 'UPI / QR'}</td>
+                      <td className={`${TD_CLASS} font-black text-slate-900 whitespace-nowrap`}>₹ {p.amount || 500}</td>
+                      <td className={`${TD_CLASS} text-slate-500 text-xs whitespace-nowrap`}>{p.paymentDate || '-'}</td>
+                      <td className={`${TD_CLASS} text-right whitespace-nowrap`}>
                         {isVerified && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
-                            <CheckCircle2 size={13} /> {t.verified}
-                          </span>
+                          <StatusPill tone="emerald" icon={<CheckCircle2 size={13} />}>
+                            {t.verified}
+                          </StatusPill>
                         )}
                         {isRejected && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800 border border-rose-200">
-                            <XCircle size={13} /> {t.rejected}
-                          </span>
+                          <StatusPill tone="rose" icon={<XCircle size={13} />}>
+                            {t.rejected}
+                          </StatusPill>
                         )}
                         {isPending && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 border border-amber-200">
-                            <Clock size={13} /> {t.pending}
-                          </span>
+                          <StatusPill tone="amber" icon={<Clock size={13} />}>
+                            {t.pending}
+                          </StatusPill>
                         )}
                       </td>
                     </tr>

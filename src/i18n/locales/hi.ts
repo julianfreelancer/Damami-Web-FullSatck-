@@ -115,6 +115,7 @@ export const hi: Translations = {
   searchPlaceholderCertificates: 'पंजीयन क्र., नाम या शहर/जिला से खोजें...',
   filterByStatus: 'स्थिति अनुसार फ़िल्टर करें',
   allStatuses: 'सभी स्थितियाँ',
+  status: 'स्थिति',
   allDownloads: 'सभी प्रमाण-पत्र',
   downloadedOnly: 'डाउनलोड किए गए',
   notDownloadedOnly: 'डाउनलोड नहीं हुए',

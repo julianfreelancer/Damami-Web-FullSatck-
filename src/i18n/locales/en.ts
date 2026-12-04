@@ -113,6 +113,7 @@ export const en = {
   searchPlaceholderCertificates: 'Search by Reg ID, name, or city/district...',
   filterByStatus: 'Filter by Status',
   allStatuses: 'All Statuses',
+  status: 'Status',
   allDownloads: 'All Certificates',
   downloadedOnly: 'Downloaded',
   notDownloadedOnly: 'Not Downloaded',

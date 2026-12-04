@@ -3,6 +3,17 @@ import { CheckCircle2, Clock, XCircle, Check, X } from 'lucide-react';
 import { paymentApi, type PaymentRecord } from '../../../api/payment.api';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { EmptyState } from '../../../components/common/EmptyState';
+import {
+  ACTIONS_TD_CLASS,
+  StatusPill,
+  TABLE_CARD_CLASS,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../../../components/common/TablePrimitives';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { showAlert } from '../../../utils/alert';
 
@@ -93,57 +104,58 @@ export const SuperAdminPaymentsPage: React.FC = () => {
       {payments.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className={TABLE_CARD_CLASS}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-100 text-xs font-extrabold uppercase text-slate-800 border-b border-slate-300">
+            <table className={TABLE_CLASS}>
+              <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className="p-4">{t.txnRef}</th>
-                  <th className="p-4">{t.name}</th>
-                  <th className="p-4">{t.method}</th>
-                  <th className="p-4">{t.amount}</th>
-                  <th className="p-4">{t.timestamp}</th>
-                  <th className="p-4">{t.paymentStatus}</th>
-                  <th className="p-4 text-right">{t.actions}</th>
+                  <th className={TH_CLASS}>{t.txnRef}</th>
+                  <th className={TH_CLASS}>{t.name}</th>
+                  <th className={TH_CLASS}>{t.method}</th>
+                  <th className={TH_CLASS}>{t.amount}</th>
+                  <th className={TH_CLASS}>{t.timestamp}</th>
+                  <th className={TH_CLASS}>{t.paymentStatus}</th>
+                  <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className={TBODY_CLASS}>
                 {payments.map((p) => {
                   const isVerified = p.verificationStatus === 'VERIFIED' || (p.status === 'SUCCESS' && !p.verificationStatus);
                   const isRejected = p.verificationStatus === 'REJECTED';
                   const isPending = !isVerified && !isRejected;
 
                   return (
-                    <tr key={p.id} className="hover:bg-slate-50/70 transition">
-                      <td className="p-4 font-mono font-bold text-slate-800">{p.transactionRef}</td>
-                      <td className="p-4 font-bold text-teal-800">{p.userName}</td>
-                      <td className="p-4 text-slate-600">{p.method}</td>
-                      <td className="p-4 font-black text-slate-900">₹ {p.amount}</td>
-                      <td className="p-4 text-slate-600 text-xs">{p.paymentDate}</td>
-                      <td className="p-4">
+                    <tr key={p.id} className={TR_CLASS}>
+                      <td className={`${TD_CLASS} font-mono text-xs font-bold text-slate-800 whitespace-nowrap`}>{p.transactionRef}</td>
+                      <td className={`${TD_CLASS} font-bold text-teal-800 whitespace-nowrap`}>{p.userName}</td>
+                      <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{p.method}</td>
+                      <td className={`${TD_CLASS} font-black text-slate-900 whitespace-nowrap`}>₹ {p.amount}</td>
+                      <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{p.paymentDate}</td>
+                      <td className={`${TD_CLASS} whitespace-nowrap`}>
                         {isVerified && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                            <CheckCircle2 size={13} /> {t.verified}
-                          </span>
+                          <StatusPill tone="emerald" icon={<CheckCircle2 size={13} />}>
+                            {t.verified}
+                          </StatusPill>
                         )}
                         {isRejected && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">
-                            <XCircle size={13} /> {t.rejected}
-                          </span>
+                          <StatusPill tone="rose" icon={<XCircle size={13} />}>
+                            {t.rejected}
+                          </StatusPill>
                         )}
                         {isPending && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
-                            <Clock size={13} /> {t.pending}
-                          </span>
+                          <StatusPill tone="amber" icon={<Clock size={13} />}>
+                            {t.pending}
+                          </StatusPill>
                         )}
                       </td>
-                      <td className="p-4 text-right">
-                        <div className="inline-flex items-center gap-2">
+                      <td className={ACTIONS_TD_CLASS}>
+                        <div className="inline-flex items-center justify-end gap-2">
                           {!isVerified && (
                             <button
+                              type="button"
                               onClick={() => handleVerifyPayment(p)}
                               title={t.verifyPayment}
-                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 transition"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-800 transition"
                             >
                               <Check size={14} />
                               {t.verifyPayment}
@@ -151,16 +163,17 @@ export const SuperAdminPaymentsPage: React.FC = () => {
                           )}
                           {!isRejected && (
                             <button
+                              type="button"
                               onClick={() => handleRejectPayment(p)}
                               title={t.rejectPayment}
-                              className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
                             >
                               <X size={14} />
                               {t.rejectPayment}
                             </button>
                           )}
                           {isVerified && (
-                            <span className="text-xs font-bold text-emerald-600">{t.verified} ✓</span>
+                            <StatusPill tone="emerald">{t.verified} ✓</StatusPill>
                           )}
                         </div>
                       </td>

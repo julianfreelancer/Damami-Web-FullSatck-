@@ -17,6 +17,17 @@ import type { DashboardStats, UserRecord } from '../../../types/user.types';
 import { StatCard } from '../../../components/common/StatCard';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { VerificationStageBadge } from '../../../components/common/VerificationStageBadge';
+import {
+  ACTIONS_TD_CLASS,
+  REG_ID_TD_CLASS,
+  StatusPill,
+  TABLE_CLASS,
+  TBODY_CLASS,
+  TD_CLASS,
+  THEAD_CLASS,
+  TH_CLASS,
+  TR_CLASS,
+} from '../../../components/common/TablePrimitives';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import {
@@ -253,66 +264,67 @@ export const AreaAdminDashboardPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-300 bg-slate-100 text-xs font-extrabold uppercase text-slate-800">
+          <table className={TABLE_CLASS}>
+            <thead className={THEAD_CLASS}>
               <tr>
-                <th className="p-4">{t.regId}</th>
-                <th className="p-4">{t.name}</th>
-                <th className="p-4">{isHi ? 'ग्राम / तहसील' : 'Village / Tehsil'}</th>
-                <th className="p-4">{t.verificationStatus}</th>
-                <th className="p-4">{t.paymentStatus}</th>
-                <th className="p-4 text-right">{t.actions}</th>
+                <th className={TH_CLASS}>{t.regId}</th>
+                <th className={TH_CLASS}>{t.name}</th>
+                <th className={TH_CLASS}>{isHi ? 'ग्राम / तहसील' : 'Village / Tehsil'}</th>
+                <th className={TH_CLASS}>{t.verificationStatus}</th>
+                <th className={TH_CLASS}>{t.paymentStatus}</th>
+                <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-medium">
+            <tbody className={TBODY_CLASS}>
               {filteredUsers.length > 0 ? (
                 filteredUsers.map((u) => {
                   const allowVerify = canActorVerifyUser(role, u);
                   const allowReject = canActorRejectUser(role, u);
 
                   return (
-                    <tr key={u.id} className="transition hover:bg-slate-50/70">
-                      <td className="p-4 font-mono text-xs font-bold text-teal-800">
+                    <tr key={u.id} className={TR_CLASS}>
+                      <td className={REG_ID_TD_CLASS}>
                         {u.regId}
                       </td>
-                      <td className="p-4">
-                        <p className="font-bold text-slate-800">{u.name}</p>
+                      <td className={TD_CLASS}>
+                        <p className="font-bold text-slate-900 whitespace-nowrap">{u.name}</p>
                         {u.fatherName && (
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-500 whitespace-nowrap">
                             {t.fatherName}: {u.fatherName}
                           </p>
                         )}
                       </td>
-                      <td className="p-4 text-xs font-semibold text-slate-600">
+                      <td className={`${TD_CLASS} text-xs font-semibold text-slate-600 whitespace-nowrap`}>
                         {[u.village, u.tehsil, u.district].filter(Boolean).join(', ') || '-'}
                       </td>
-                      <td className="p-4">
+                      <td className={`${TD_CLASS} whitespace-nowrap`}>
                         <VerificationStageBadge stage={u.verificationStage} />
                       </td>
-                      <td className="p-4">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      <td className={`${TD_CLASS} whitespace-nowrap`}>
+                        <StatusPill
+                          tone={
                             u.paymentStatus === 'paid'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'emerald'
                               : u.paymentStatus === 'pending'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-rose-100 text-rose-800'
-                          }`}
+                                ? 'amber'
+                                : 'rose'
+                          }
+                          showDot
                         >
                           {u.paymentStatus === 'paid'
                             ? t.paid
                             : u.paymentStatus === 'pending'
                               ? t.pending
                               : t.unpaid}
-                        </span>
+                        </StatusPill>
                       </td>
-                      <td className="p-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className={ACTIONS_TD_CLASS}>
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           {allowVerify && (
                             <button
                               type="button"
                               onClick={() => handleAction(u, 'VERIFY')}
-                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-2xs transition hover:bg-emerald-700"
+                              className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700"
                             >
                               <CheckCircle2 size={13} />
                               {t.verifyAction}
@@ -322,7 +334,7 @@ export const AreaAdminDashboardPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleAction(u, 'REJECT')}
-                              className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-extrabold text-rose-700 transition hover:bg-rose-100"
+                              className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
                             >
                               <XCircle size={13} />
                               {t.rejectAction}
