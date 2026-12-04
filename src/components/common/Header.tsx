@@ -7,7 +7,11 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { isAnyAdminRole } from '../../permissions/permissions.constants';
 import { getDashboardPathForRole } from '../../routes/RoleProtectedRoute';
 
-export const Header: React.FC = () => {
+export interface HeaderProps {
+  showCertificateDownload?: boolean;
+}
+
+export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }) => {
   const navigate = useNavigate();
   const { user, role, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
@@ -83,30 +87,32 @@ export const Header: React.FC = () => {
         {/* Right Action Bar */}
         <div className="flex items-center gap-2 sm:gap-3">
 
-          {/* User Certificate Download Page Link */}
-          <NavLink
-            to="/certificate"
-            className={({ isActive }) =>
-              `inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 sm:px-3.5 py-2 text-xs font-extrabold shadow-2xs transition ${
-                isActive
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-primary/20 bg-primary/5 text-primary hover:bg-primary/10'
-              }`
-            }
-            title={
-              language === 'hi'
-                ? 'मोबाइल नंबर से प्रमाण-पत्र डाउनलोड करें'
-                : 'Download Certificate using Mobile Number'
-            }
-          >
-            <Download size={14} />
-            <span className="sm:hidden">
-              {language === 'hi' ? 'प्रमाण-पत्र' : 'Certificate'}
-            </span>
-            <span className="hidden sm:inline">
-              {language === 'hi' ? 'प्रमाण-पत्र डाउनलोड' : 'Download Certificate'}
-            </span>
-          </NavLink>
+          {/* User Certificate Download Page Link (public portal only, hidden in admin panel) */}
+          {showCertificateDownload && (
+            <NavLink
+              to="/certificate"
+              className={({ isActive }) =>
+                `inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 sm:px-3.5 py-2 text-xs font-extrabold shadow-2xs transition ${
+                  isActive
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-primary/20 bg-primary/5 text-primary hover:bg-primary/10'
+                }`
+              }
+              title={
+                language === 'hi'
+                  ? 'मोबाइल नंबर से प्रमाण-पत्र डाउनलोड करें'
+                  : 'Download Certificate using Mobile Number'
+              }
+            >
+              <Download size={14} />
+              <span className="sm:hidden">
+                {language === 'hi' ? 'प्रमाण-पत्र' : 'Certificate'}
+              </span>
+              <span className="hidden sm:inline">
+                {language === 'hi' ? 'प्रमाण-पत्र डाउनलोड' : 'Download Certificate'}
+              </span>
+            </NavLink>
+          )}
 
           {/* Language Selector */}
           <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-bold shadow-2xs">
