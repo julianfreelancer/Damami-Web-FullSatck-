@@ -31,6 +31,7 @@ export interface IFamilyMember {
   occupation?: string;
   income?: string;
   maritalStatus?: string;
+  relationToHead?: string;
   mobile?: string;
   details?: string;
   photo?: string | null;
@@ -103,6 +104,7 @@ const familyMemberSchema = new Schema<IFamilyMember>(
     occupation: { type: String, default: "" },
     income: { type: String, default: "" },
     maritalStatus: { type: String, default: "" },
+    relationToHead: { type: String, default: "" },
     mobile: { type: String, default: "" },
     details: { type: String, default: "" },
     photo: { type: String, default: null },

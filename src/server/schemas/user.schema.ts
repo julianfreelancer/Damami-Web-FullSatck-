@@ -44,6 +44,7 @@ export const familyMemberSchema = z.object({
   occupation: z.string().trim().max(100).optional().default(""),
   income: z.string().trim().max(100).optional().default(""),
   maritalStatus: z.string().trim().max(50).optional().default(""),
+  relationToHead: z.string().trim().max(100).optional().default(""),
   details: z.string().trim().max(500).optional().default(""),
   photo: z.string().nullable().optional().default(null),
 });

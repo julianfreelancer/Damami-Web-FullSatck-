@@ -182,6 +182,7 @@ export const UserDetailsPage: React.FC = () => {
     occupation: '',
     income: '',
     maritalStatus: 'अविवाहित',
+    relationToHead: '',
     mobile: '',
     details: '',
     photo: null,
@@ -357,6 +358,7 @@ export const UserDetailsPage: React.FC = () => {
       occupation: '',
       income: '',
       maritalStatus: 'अविवाहित',
+      relationToHead: '',
       mobile: '',
       details: '',
       photo: null,
@@ -371,7 +373,7 @@ export const UserDetailsPage: React.FC = () => {
 
   const handleOpenEditMember = (index: number) => {
     const mem = familyMembers[index];
-    setMemberForm({ ...mem });
+    setMemberForm({ ...mem, relationToHead: mem.relationToHead || '' });
     setEditingMemberIndex(index);
   };
 
@@ -1193,6 +1195,37 @@ export const UserDetailsPage: React.FC = () => {
                   />
                 </div>
 
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Relation with Head (मुखिया से संबंध)
+                  </label>
+                  <input
+                    type="text"
+                    list="admin-relation-to-head-options"
+                    placeholder="e.g. स्वयं, पुत्र, पुत्री, पत्नी"
+                    value={memberForm.relationToHead || ''}
+                    onChange={(e) => setMemberForm({ ...memberForm, relationToHead: sanitizeText(e.target.value, 100) })}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-teal-700 bg-white"
+                  />
+                  <datalist id="admin-relation-to-head-options">
+                    <option value="स्वयं" />
+                    <option value="पति" />
+                    <option value="पत्नी" />
+                    <option value="पुत्र" />
+                    <option value="पुत्री" />
+                    <option value="पिता" />
+                    <option value="माता" />
+                    <option value="भाई" />
+                    <option value="बहन" />
+                    <option value="पुत्रवधू" />
+                    <option value="दामाद" />
+                    <option value="पोता" />
+                    <option value="पोती" />
+                    <option value="दादा" />
+                    <option value="दादी" />
+                  </datalist>
+                </div>
+
                 <div className="lg:col-span-3">
                   <label className="block text-xs font-bold text-slate-700 mb-1">Additional Details</label>
                   <input
@@ -1333,6 +1366,7 @@ export const UserDetailsPage: React.FC = () => {
                         <DetailItem icon={Briefcase} label="Occupation" value={member.occupation} />
                         <DetailItem icon={IndianRupee} label="Income" value={member.income ? `₹${member.income}` : '-'} />
                         <DetailItem icon={Heart} label="Marital Status" value={member.maritalStatus} />
+                        <DetailItem icon={Users} label="Relation with Head" value={member.relationToHead} />
                         <DetailItem icon={Phone} label="Mobile Number" value={member.mobile} />
                         <DetailItem label="Member ID" value={member.id} />
                       </div>

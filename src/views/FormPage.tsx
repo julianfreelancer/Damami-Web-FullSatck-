@@ -31,6 +31,7 @@ type Member = {
   occupation: string;
   income: string;
   maritalStatus: string;
+  relationToHead: string;
   mobile: string;
   details: string;
   photo: string | null;
@@ -55,6 +56,25 @@ const getMaritalStatusOptions = (lang: string) => [
   { label: lang === 'hi' ? 'अन्य' : 'Other', value: 'अन्य' },
 ];
 
+const getRelationToHeadOptions = (lang: string) => [
+  { label: lang === 'hi' ? '-- मुखिया से संबंध चुनें --' : '-- Select Relation with Head --', value: '' },
+  { label: lang === 'hi' ? 'स्वयं (मुखिया)' : 'Self (Head)', value: 'स्वयं' },
+  { label: lang === 'hi' ? 'पति' : 'Husband', value: 'पति' },
+  { label: lang === 'hi' ? 'पत्नी' : 'Wife', value: 'पत्नी' },
+  { label: lang === 'hi' ? 'पुत्र' : 'Son', value: 'पुत्र' },
+  { label: lang === 'hi' ? 'पुत्री' : 'Daughter', value: 'पुत्री' },
+  { label: lang === 'hi' ? 'पिता' : 'Father', value: 'पिता' },
+  { label: lang === 'hi' ? 'माता' : 'Mother', value: 'माता' },
+  { label: lang === 'hi' ? 'भाई' : 'Brother', value: 'भाई' },
+  { label: lang === 'hi' ? 'बहन' : 'Sister', value: 'बहन' },
+  { label: lang === 'hi' ? 'पुत्रवधू (बहू)' : 'Daughter-in-law', value: 'पुत्रवधू' },
+  { label: lang === 'hi' ? 'दामाद' : 'Son-in-law', value: 'दामाद' },
+  { label: lang === 'hi' ? 'पोता' : 'Grandson', value: 'पोता' },
+  { label: lang === 'hi' ? 'पोती' : 'Granddaughter', value: 'पोती' },
+  { label: lang === 'hi' ? 'दादा' : 'Grandfather', value: 'दादा' },
+  { label: lang === 'hi' ? 'दादी' : 'Grandmother', value: 'दादी' },
+];
+
 const createMember = (): Member => ({
   nameAddressGotra: '',
   age: '',
@@ -63,6 +83,7 @@ const createMember = (): Member => ({
   occupation: '',
   income: '',
   maritalStatus: '',
+  relationToHead: '',
   mobile: '',
   details: '',
   photo: null,
@@ -80,6 +101,7 @@ export default function FormPage() {
 
   // Toggle member form: open only when user clicks "Add Member" or "Edit"
   const [isMemberFormOpen, setIsMemberFormOpen] = useState(false);
+  const [isCustomRelation, setIsCustomRelation] = useState(false);
 
   // Current member being filled/edited in form
   const [currentMember, setCurrentMember] = useState<Member>(createMember());
@@ -190,6 +212,7 @@ export default function FormPage() {
   const resetMemberForm = () => {
     setCurrentMember(createMember());
     setEditingIndex(null);
+    setIsCustomRelation(false);
     setMemberErrors({});
     setMemberTouched({});
   };
@@ -271,6 +294,12 @@ export default function FormPage() {
     const member = members[index];
     if (!member) return;
 
+    const presetValues = getRelationToHeadOptions(language)
+      .map((opt) => opt.value)
+      .filter(Boolean);
+    setIsCustomRelation(
+      Boolean(member.relationToHead && !presetValues.includes(member.relationToHead)),
+    );
     setCurrentMember(member);
     setEditingIndex(index);
     setMemberErrors({});
@@ -442,6 +471,7 @@ export default function FormPage() {
             occupation: member.occupation,
             income: member.income,
             maritalStatus: member.maritalStatus,
+            relationToHead: member.relationToHead,
             mobile: member.mobile,
             details: member.details,
             photo: photoUrl,
@@ -706,6 +736,9 @@ export default function FormPage() {
                             {t.gender}
                           </th>
                           <th className="border border-slate-200 px-3 py-2 text-left">
+                            {t.relationToHead}
+                          </th>
+                          <th className="border border-slate-200 px-3 py-2 text-left">
                             {t.mobile}
                           </th>
                           <th className="border border-slate-200 px-3 py-2 text-left">
@@ -744,6 +777,9 @@ export default function FormPage() {
                             </td>
                             <td className="border border-slate-200 px-2.5 py-2 text-center">
                               {member.gender || '-'}
+                            </td>
+                            <td className="border border-slate-200 px-3 py-2">
+                              {member.relationToHead || '-'}
                             </td>
                             <td className="border border-slate-200 px-3 py-2">
                               {member.mobile || '-'}
@@ -955,6 +991,58 @@ export default function FormPage() {
                         error={memberTouched.mobile ? memberErrors.mobile : undefined}
                       />
 
+                      {!isCustomRelation ? (
+                        <MemberSelect
+                          label={t.relationToHead}
+                          value={currentMember.relationToHead}
+                          onChange={(value) => {
+                            if (value === '__other__') {
+                              setIsCustomRelation(true);
+                              updateCurrentMember('relationToHead', '');
+                            } else {
+                              updateCurrentMember('relationToHead', value);
+                            }
+                          }}
+                          onBlur={() => handleBlurMemberField('relationToHead')}
+                          options={[
+                            ...getRelationToHeadOptions(language),
+                            { label: t.otherTypeHere, value: '__other__' },
+                          ]}
+                          error={memberTouched.relationToHead ? memberErrors.relationToHead : undefined}
+                        />
+                      ) : (
+                        <div className="block">
+                          <label className="block">
+                            <span className="mb-1 block text-xs font-bold text-slate-700 sm:text-sm">
+                              {t.relationToHead}
+                            </span>
+                            <div className="flex gap-1.5">
+                              <input
+                                type="text"
+                                value={currentMember.relationToHead}
+                                onChange={(e) =>
+                                  updateCurrentMember('relationToHead', sanitizeText(e.target.value, 100))
+                                }
+                                onBlur={() => handleBlurMemberField('relationToHead')}
+                                placeholder={t.enterRelationToHead}
+                                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none transition placeholder:text-slate-300 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setIsCustomRelation(false);
+                                  updateCurrentMember('relationToHead', '');
+                                }}
+                                className="shrink-0 rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-200"
+                                title={t.fromList}
+                              >
+                                {t.fromList}
+                              </button>
+                            </div>
+                          </label>
+                        </div>
+                      )}
+
                       <div className="md:col-span-2">
                         <label className="block">
                           <span className="mb-1 block text-xs font-bold text-slate-700 sm:text-sm">
@@ -1137,6 +1225,9 @@ export default function FormPage() {
                             {t.gender}
                           </th>
                           <th className="border border-slate-200 p-2.5 text-left">
+                            {t.relationToHead}
+                          </th>
+                          <th className="border border-slate-200 p-2.5 text-left">
                             {t.education}
                           </th>
                           <th className="border border-slate-200 p-2.5 text-left">
@@ -1183,6 +1274,10 @@ export default function FormPage() {
 
                             <td className="border border-slate-200 p-2.5 text-center">
                               {member.gender || '-'}
+                            </td>
+
+                            <td className="border border-slate-200 p-2.5">
+                              {member.relationToHead || '-'}
                             </td>
 
                             <td className="border border-slate-200 p-2.5">

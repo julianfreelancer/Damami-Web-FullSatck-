@@ -25,6 +25,7 @@ export interface FamilyMember {
   occupation?: string;
   income?: string;
   maritalStatus?: string;
+  relationToHead?: string;
   mobile?: string;
   details?: string;
   photo?: string | null;

@@ -91,6 +91,7 @@ describe("Community & RBAC System Integration Tests", () => {
             nameAddressGotra: "Rajesh Verma, Badnagar, Kashyap",
             age: "30",
             gender: "Male",
+            relationToHead: "स्वयं",
             occupation: "Engineer",
           },
         ],
@@ -101,6 +102,7 @@ describe("Community & RBAC System Integration Tests", () => {
     expect(res.body.data.regId).toMatch(/^MDS\/\d{4}\/\d{5}$/);
     expect(res.body.data.paymentStatus).toBe("unpaid");
     expect(res.body.data.familyMembers.length).toBe(1);
+    expect(res.body.data.familyMembers[0].relationToHead).toBe("स्वयं");
   });
 
   it("strictly rejects application if family member age is invalid like 'abcd' or out of bounds", async () => {
