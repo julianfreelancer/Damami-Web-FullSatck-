@@ -11,7 +11,6 @@ import {
   UserCheck,
   FileText,
   FileSpreadsheet,
-  Activity,
   MapPin,
   X,
 } from 'lucide-react';
@@ -48,7 +47,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { path: '/superadmin/payments', labelKey: t.payments, icon: <CreditCard size={18} /> },
     { path: '/superadmin/admins', labelKey: t.adminManagement, icon: <UserCheck size={18} /> },
     { path: '/superadmin/analytics', labelKey: t.analytics, icon: <BarChart3 size={18} /> },
-    { path: '/superadmin/audit-logs', labelKey: t.auditLogs, icon: <Activity size={18} /> },
   ];
 
   const buildSubAdminMenu = (basePath: string): MenuItem[] => [
