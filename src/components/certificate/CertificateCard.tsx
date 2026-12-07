@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Translations } from '../../i18n/locales/en';
+import { hi } from '../../i18n/locales/hi';
 import { SamajEmblem } from '../common/SamajEmblem';
 
 export interface CertificateData {
@@ -17,7 +18,7 @@ export interface CertificateData {
 
 interface CertificateCardProps {
   data: CertificateData;
-  t: Translations;
+  t?: Translations;
   certificateRef?: React.Ref<HTMLDivElement>;
 }
 
@@ -143,7 +144,6 @@ function DataPill({
 
 export const CertificateCard: React.FC<CertificateCardProps> = ({
   data,
-  t,
   certificateRef,
 }) => {
   return (
@@ -158,19 +158,20 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
         borderRadius: '6px',
       }}
     >
-      <CertificateContent data={data} t={t} />
+      <CertificateContent data={data} />
     </div>
   );
 };
 
 export function CertificateContent({
   data,
-  t,
 }: {
   data: CertificateData;
-  t: Translations;
+  t?: Translations;
 }) {
   const d = data;
+  // Certificates are always generated in Hindi regardless of the active UI language
+  const t = hi;
 
   return (
     <div
@@ -267,11 +268,25 @@ export function CertificateContent({
             fontWeight: 900,
             lineHeight: 1.35,
             letterSpacing: '0.01em',
-            margin: '0 0 12px',
+            margin: '0 0 4px',
           }}
         >
           {t.certificateOrgName}
         </h1>
+
+        {/* Organization Registration Number */}
+        <p
+          style={{
+            color: SECONDARY,
+            fontSize: '14px',
+            fontWeight: 800,
+            letterSpacing: '0.03em',
+            lineHeight: 1.2,
+            margin: '0 0 10px',
+          }}
+        >
+          {t.certOrgRegNo}
+        </p>
 
         {/* Tapered Ornamental Divider */}
         <div

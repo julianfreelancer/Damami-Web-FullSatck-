@@ -319,6 +319,7 @@ export const hi: Translations = {
 
   // Certificate Dynamic Translation Keys
   certificateOrgName: 'मध्य प्रदेश दमामी समाज',
+  certOrgRegNo: 'रजि.नं. 07/35/01/1646120',
   certificateDocHeading: 'सदस्यता पंजीयन प्रमाण - पत्र',
   certHonorable: 'माननीय श्री',
   certFatherOf: 'पिता श्री',
@@ -328,7 +329,7 @@ export const hi: Translations = {
   certTehsil: 'तहसील',
   certDistrict: 'जिला',
   certStateSuffix: '( म. प्र. ) के निवासी हैं।',
-  certGrantText: 'इनके द्वारा समाज की सदस्यता हेतु आवेदन करने पर समाज की सदस्यता प्रदान की जाती है।',
+  certGrantText: 'इनके द्वारा समाज की सदस्यता हेतु आवेदन करने पर दमामी समाज की सदस्यता प्रदान की जाती है।',
   certRegNoLabel: 'इनका पंजीयन क्र.',
   certPlaceLabel: 'स्थान :-',
   certDateLabel: 'दिनांक :-',

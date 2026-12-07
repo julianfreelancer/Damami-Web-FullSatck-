@@ -317,6 +317,7 @@ export const en = {
 
   // Certificate Dynamic Translation Keys
   certificateOrgName: 'MADHYA PRADESH DAMAMI SAMAJ',
+  certOrgRegNo: 'रजि.नं. 07/35/01/1646120',
   certificateDocHeading: 'MEMBERSHIP REGISTRATION CERTIFICATE',
   certHonorable: 'Honorable Shri / Smt.',
   certFatherOf: 'Son / Daughter / Wife of Shri',
