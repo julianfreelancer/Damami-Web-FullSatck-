@@ -1194,168 +1194,232 @@ export default function FormPage() {
           )}
 
           {/* =========================================================
-              PREVIEW MODE (Step 2)
+              PREVIEW MODE (Step 2) - Official Paper Application View
           ========================================================== */}
           {viewMode === 'review' && (
             <>
-              <section className="overflow-hidden rounded-xl border border-primary/30 bg-white shadow-sm">
-                <div className="flex flex-col gap-3 border-b border-primary/20 bg-primary/5 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                  <div>
-                    <h2 className="text-lg font-black text-primary sm:text-xl">
-                      {t.reviewFormTitle}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {t.reviewFormSub}
+              <div className="overflow-hidden rounded-xl border-[3px] border-[#0b4f8c] bg-white shadow-md">
+                <div className="p-4 sm:p-8 space-y-5 text-slate-900">
+                  {/* Top Centered Underlined Heading */}
+                  <h2 className="text-center text-lg sm:text-2xl font-black tracking-tight text-slate-950 underline underline-offset-4 decoration-2">
+                    मध्य प्रदेश दमामी समाज सदस्यता हेतु आवेदन
+                  </h2>
+
+                  {/* Formal Application Letter */}
+                  <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed text-slate-900">
+                    <p>श्रीमान अध्यक्ष महोदय,</p>
+                    <p className="font-bold">मध्य प्रदेश दमामी समाज म. प्र.</p>
+                    <p>महोदय,</p>
+                    <p className="font-black pt-1">
+                      विषय :- समाज की सदस्यता प्रदान करने बाबद ।
                     </p>
+                    <p className="pt-1">
+                      उपरोक्त विषय में निवेदन है कि मेरे द्वारा समाज की निर्धारित शर्तों, नियमों एवं विधान को सुनकर, पढ़कर समझ लिया है एवं मैं समाज के समस्त नियमों का पालन करने हेतु प्रतिबद्ध हूँ ।
+                    </p>
+                    <p>अतः मुझे समाज की सदस्यता प्रदान करने का कष्ट करें ।</p>
+                    <p className="pt-1">
+                      निर्धारित सदस्यता शुल्क रु.{' '}
+                      <span className="inline-block min-w-[70px] border-b border-dotted border-slate-700 px-2 text-center font-bold text-[#0b4f8c]">
+                        {form.fee || '500'}
+                      </span>{' '}
+                      आवेदन के साथ संलग्न है ।
+                    </p>
+                    <p className="font-bold pt-1">
+                      मेरी व्यक्तिगत एवं पारिवारिक जानकारी निम्नानुसार है :-
+                    </p>
+                    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 pt-0.5">
+                      <p className="font-bold">
+                        परिवार आई डी क्रमांक{' '}
+                        <span className="inline-block min-w-[130px] border-b border-dotted border-slate-700 px-2 font-bold text-[#0b4f8c]">
+                          {form.familyId || '—'}
+                        </span>
+                      </p>
+                      {form.father && (
+                        <p className="text-xs sm:text-sm">
+                          <span className="font-bold">पिता का नाम:</span>{' '}
+                          <span className="border-b border-dotted border-slate-600 px-1 font-semibold">
+                            {form.father}
+                          </span>
+                        </p>
+                      )}
+                      {form.gotra && (
+                        <p className="text-xs sm:text-sm">
+                          <span className="font-bold">गोत्र:</span>{' '}
+                          <span className="border-b border-dotted border-slate-600 px-1 font-semibold">
+                            {form.gotra}
+                          </span>
+                        </p>
+                      )}
+                      {(form.village || form.tehsil || form.district) && (
+                        <p className="text-xs sm:text-sm">
+                          <span className="font-bold">पता:</span>{' '}
+                          <span className="border-b border-dotted border-slate-600 px-1 font-semibold">
+                            {[form.village, form.tehsil, form.district].filter(Boolean).join(', ')}
+                          </span>
+                        </p>
+                      )}
+                      {form.mobile && (
+                        <p className="text-xs sm:text-sm">
+                          <span className="font-bold">मोबाइल:</span>{' '}
+                          <span className="border-b border-dotted border-slate-600 px-1 font-semibold">
+                            {form.mobile}
+                          </span>
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <span className="w-fit rounded-full bg-white px-3.5 py-1.5 text-xs font-black text-primary shadow-2xs border border-primary/20">
-                    {t.totalMembersCount.replace(
-                      '{count}',
-                      String(members.length),
-                    )}
-                  </span>
-                </div>
-
-                <div className="p-4 sm:p-6">
-                  <div className="overflow-x-auto rounded-lg border border-slate-200">
-                    <table className="w-full min-w-[950px] border-collapse text-xs sm:text-sm">
+                  {/* Official 9-Row Blue-Header Table */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[820px] border-collapse border border-[#1e5c82] text-xs">
                       <thead>
-                        <tr className="bg-slate-100 text-slate-800 font-bold">
-                          <th className="border border-slate-200 p-2.5 text-center w-12">
-                            #
+                        <tr className="bg-[#76b5d8] text-slate-950 font-bold text-center">
+                          <th className="border border-[#1e5c82] px-2 py-2 w-10">क्र.</th>
+                          <th className="border border-[#1e5c82] px-2.5 py-2 text-left min-w-[180px]">
+                            परिवार के सदस्यों का नाम व पता एवं गोत्र
                           </th>
-                          <th className="border border-slate-200 p-2.5 text-left">
-                            {t.nameAddressGotraLabel}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-center">
-                            {t.age}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-center">
-                            {t.gender}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-left">
-                            {t.relationToHead}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-left">
-                            {t.education}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-left">
-                            {t.occupation}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-left">
-                            {t.mobile}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-center">
-                            {t.photo}
-                          </th>
-                          <th className="border border-slate-200 p-2.5 text-center">
-                            {t.actions}
-                          </th>
+                          <th className="border border-[#1e5c82] px-2 py-2 w-14">उम्र</th>
+                          <th className="border border-[#1e5c82] px-2 py-2 w-16">लिंग</th>
+                          <th className="border border-[#1e5c82] px-2 py-2 w-24">मुखिया से संबंध</th>
+                          <th className="border border-[#1e5c82] px-2 py-2">शैक्षणिक योग्यता</th>
+                          <th className="border border-[#1e5c82] px-2 py-2">वर्तमान में कार्यरत स्थिति</th>
+                          <th className="border border-[#1e5c82] px-2 py-2 w-20">वार्षिक आय</th>
+                          <th className="border border-[#1e5c82] px-2 py-2 w-24">वैवाहिक स्थिति</th>
+                          <th className="border border-[#1e5c82] px-2 py-2">विवरण</th>
+                          <th className="border border-[#1e5c82] px-2 py-2 w-20">कार्रवाई</th>
                         </tr>
                       </thead>
-
                       <tbody>
-                        {members.map((member, index) => (
-                          <tr
-                            key={`${index}-${member.mobile}`}
-                            className="odd:bg-white even:bg-slate-50/70 hover:bg-primary/5"
-                          >
-                            <td className="border border-slate-200 p-2.5 text-center font-black">
-                              {index + 1}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5">
-                              <div className="max-w-[240px]">
-                                <p className="font-bold text-slate-900">
-                                  {member.nameAddressGotra || '-'}
-                                </p>
-                                {member.details && (
-                                  <p className="mt-0.5 text-[11px] text-slate-500">
-                                    {member.details}
-                                  </p>
+                        {Array.from({ length: Math.max(members.length, 9) }).map((_, index) => {
+                          const member = members[index];
+                          return (
+                            <tr key={`paper-row-${index}`} className="bg-white hover:bg-sky-50/40">
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center font-bold">
+                                {index + 1}.
+                              </td>
+                              <td className="border border-[#1e5c82] px-2.5 py-2">
+                                {member ? (
+                                  <div>
+                                    <p className="font-bold text-slate-900">
+                                      {member.nameAddressGotra || '—'}
+                                    </p>
+                                    {member.mobile && (
+                                      <p className="text-[11px] text-slate-600">
+                                        मो.: {member.mobile}
+                                      </p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-300">&nbsp;</span>
                                 )}
-                              </div>
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5 text-center">
-                              {member.age || '-'}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5 text-center">
-                              {member.gender || '-'}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5">
-                              {member.relationToHead || '-'}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5">
-                              {member.education || '-'}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5">
-                              {member.occupation || '-'}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5">
-                              {member.mobile || '-'}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5 text-center">
-                              {member.photo ? (
-                                <img
-                                  src={member.photo}
-                                  alt={`Member ${index + 1}`}
-                                  className="mx-auto h-12 w-9 rounded border border-slate-200 object-cover"
-                                />
-                              ) : (
-                                <span className="text-[11px] text-slate-400">
-                                  No photo
-                                </span>
-                              )}
-                            </td>
-
-                            <td className="border border-slate-200 p-2.5 text-center">
-                              <div className="flex items-center justify-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => handleEditMember(index)}
-                                  className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-1 text-xs font-bold text-primary transition hover:bg-primary/20"
-                                >
-                                  <Edit3 size={13} />
-                                  {t.edit}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteMember(index)}
-                                  className="inline-flex items-center gap-1 rounded bg-red-50 px-2 py-1 text-xs font-bold text-red-600 transition hover:bg-red-100"
-                                >
-                                  <Trash2 size={13} />
-                                  {t.delete}
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.age || '—') : <span className="text-slate-300">......</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.gender || '—') : <span className="text-slate-300">......</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.relationToHead || '—') : <span className="text-slate-300">......</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.education || '—') : <span className="text-slate-300">..........</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.occupation || '—') : <span className="text-slate-300">..........</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.income || '—') : <span className="text-slate-300">......</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.maritalStatus || '—') : <span className="text-slate-300">......</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-2 text-center">
+                                {member ? (member.details || '—') : <span className="text-slate-300">..........</span>}
+                              </td>
+                              <td className="border border-[#1e5c82] px-2 py-1.5 text-center">
+                                {member ? (
+                                  <div className="flex items-center justify-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleEditMember(index)}
+                                      className="rounded bg-primary/10 p-1 text-primary transition hover:bg-primary/20"
+                                      title={t.edit}
+                                    >
+                                      <Edit3 size={13} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteMember(index)}
+                                      className="rounded bg-red-50 p-1 text-red-600 transition hover:bg-red-100"
+                                      title={t.delete}
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-300">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
-                </div>
-              </section>
 
-              {/* Signature section in review mode */}
-              <SignatureSection
-                signature={signature}
-                onUpload={onSignatureUpload}
-                onRemove={removeSignature}
-                place={form.place}
-                date={form.date}
-                onPlaceChange={(value) => updateForm('place', value)}
-                onDateChange={(value) => updateForm('date', value)}
-                t={t}
-              />
+                  {/* Signature, Place & Date Footer Row */}
+                  <div className="flex flex-col gap-4 pt-3 sm:flex-row sm:items-end sm:justify-between text-xs sm:text-sm font-bold text-slate-900">
+                    <div className="flex items-center gap-2">
+                      <span>हस्ताक्षर सदस्य:</span>
+                      {signature ? (
+                        <img
+                          src={signature}
+                          alt={t.applicantSignature}
+                          className="h-9 max-w-[140px] border-b border-dotted border-slate-700 object-contain pb-0.5"
+                        />
+                      ) : (
+                        <span className="inline-block min-w-[110px] border-b border-dotted border-slate-700 text-center text-slate-400">
+                          —
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span>स्थान:</span>
+                      <span className="inline-block min-w-[100px] border-b border-dotted border-slate-700 px-2 text-center font-bold text-[#0b4f8c]">
+                        {form.place || '—'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span>दिनांक:</span>
+                      <span className="inline-block min-w-[110px] border-b border-dotted border-slate-700 px-2 text-center font-bold text-[#0b4f8c]">
+                        {form.date || '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Blue Strip */}
+                <div className="bg-[#76b5d8] px-4 py-1.5 text-right text-xs font-bold text-slate-900">
+                  मध्य प्रदेश दमामी समाज
+                </div>
+              </div>
+
+              {/* Signature Upload Prompt if missing */}
+              {!signature && (
+                <SignatureSection
+                  signature={signature}
+                  onUpload={onSignatureUpload}
+                  onRemove={removeSignature}
+                  place={form.place}
+                  date={form.date}
+                  onPlaceChange={(value) => updateForm('place', value)}
+                  onDateChange={(value) => updateForm('date', value)}
+                  t={t}
+                />
+              )}
 
               {/* Final Actions on Preview Mode */}
               <div className="flex flex-col gap-2.5 border-t border-slate-200 pt-5 sm:flex-row">
@@ -1384,20 +1448,15 @@ export default function FormPage() {
       {/* Declaration Confirmation Modal before Final Review */}
       {showDeclarationModal && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-primary/20 bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3">
+          <div className="w-full max-w-lg rounded-2xl border border-primary/20 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                   <CheckCircle2 size={22} />
                 </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900">
-                    {t.declarationModalTitle}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    {t.declarationModalDesc}
-                  </p>
-                </div>
+                <h3 className="text-base sm:text-lg font-black text-slate-900">
+                  {t.declarationModalTitle}
+                </h3>
               </div>
               <button
                 type="button"
@@ -1409,8 +1468,12 @@ export default function FormPage() {
               </button>
             </div>
 
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-xs sm:text-sm leading-relaxed text-slate-700">
+              {t.declarationModalDesc}
+            </div>
+
             <label
-              className={`mt-5 flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${
+              className={`mt-4 flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                 declarationChecked
                   ? 'border-primary bg-primary/5'
                   : 'border-slate-200 bg-slate-50 hover:border-primary/40'
@@ -1420,9 +1483,9 @@ export default function FormPage() {
                 type="checkbox"
                 checked={declarationChecked}
                 onChange={(e) => setDeclarationChecked(e.target.checked)}
-                className="h-4 w-4 shrink-0 rounded border-slate-300 text-primary accent-primary focus:ring-primary"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-primary accent-primary focus:ring-primary"
               />
-              <span className="text-sm font-bold text-slate-800 select-none">
+              <span className="text-xs sm:text-sm font-bold leading-snug text-slate-800 select-none">
                 {t.declarationCheckboxText}
               </span>
             </label>
