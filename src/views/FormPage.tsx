@@ -2,6 +2,7 @@ import { type ChangeEvent, type FormEvent, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Edit3,
   Eye,
@@ -98,6 +99,8 @@ export default function FormPage() {
 
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showDeclarationModal, setShowDeclarationModal] = useState(false);
+  const [declarationChecked, setDeclarationChecked] = useState(false);
 
   // Toggle member form: open only when user clicks "Add Member" or "Edit"
   const [isMemberFormOpen, setIsMemberFormOpen] = useState(false);
@@ -350,6 +353,13 @@ export default function FormPage() {
       return;
     }
 
+    setDeclarationChecked(false);
+    setShowDeclarationModal(true);
+  };
+
+  const handleConfirmDeclarationAndNext = () => {
+    if (!declarationChecked) return;
+    setShowDeclarationModal(false);
     setViewMode('review');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1370,6 +1380,74 @@ export default function FormPage() {
           )}
         </div>
       </form>
+
+      {/* Declaration Confirmation Modal before Final Review */}
+      {showDeclarationModal && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-primary/20 bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <CheckCircle2 size={22} />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-black text-slate-900">
+                    {t.declarationModalTitle}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {t.declarationModalDesc}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDeclarationModal(false)}
+                className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <label
+              className={`mt-5 flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${
+                declarationChecked
+                  ? 'border-primary bg-primary/5'
+                  : 'border-slate-200 bg-slate-50 hover:border-primary/40'
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={declarationChecked}
+                onChange={(e) => setDeclarationChecked(e.target.checked)}
+                className="h-4 w-4 shrink-0 rounded border-slate-300 text-primary accent-primary focus:ring-primary"
+              />
+              <span className="text-sm font-bold text-slate-800 select-none">
+                {t.declarationCheckboxText}
+              </span>
+            </label>
+
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowDeclarationModal(false)}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={!declarationChecked}
+                onClick={handleConfirmDeclarationAndNext}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-md transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span>{t.declarationNextBtn}</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Success Modal */}
       {submitted && (
