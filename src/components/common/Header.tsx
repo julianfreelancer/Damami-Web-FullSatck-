@@ -3,7 +3,6 @@ import { NavLink, useNavigate } from '@/lib/router';
 import {
   Check,
   ChevronDown,
-  FileCheck2,
   FileSpreadsheet,
   Globe,
   Home,
@@ -11,9 +10,7 @@ import {
   LayoutDashboard,
   LogIn,
   LogOut,
-  Menu,
   Users,
-  X,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useAuth } from '../../contexts/AuthContext';
@@ -32,7 +29,6 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
   const { language, setLanguage, t } = useLanguage();
 
   const [langOpen, setLangOpen] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const desktopLangRef = useRef<HTMLDivElement>(null);
   const mobileLangRef = useRef<HTMLDivElement>(null);
 
@@ -60,7 +56,6 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setLangOpen(false);
-        setMobileNavOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -118,15 +113,9 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
     },
     {
       to: '/certificate',
-      label: isHi ? 'सदस्य खोजें' : 'Find Member',
+      label: isHi ? 'डाउनलोड प्रमाण पत्र' : 'Download Certificate',
       mobileLabel: isHi ? 'सदस्य खोजें' : 'Members',
       icon: <Users size={15} />,
-    },
-    {
-      to: '/payment',
-      label: isHi ? 'प्रमाण-पत्र सत्यापित करें' : 'Verify & Pay',
-      mobileLabel: isHi ? 'प्रमाण-पत्र' : 'Certificate',
-      icon: <FileCheck2 size={15} />,
     },
     {
       to: '/form',
@@ -141,9 +130,8 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
       <button
         type="button"
         onClick={() => setLangOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/20 text-white shadow-xs backdrop-blur-md transition hover:bg-black/30 ${
-          compactMobile ? 'px-2.5 py-1.5 text-[11px] font-bold' : 'px-3.5 py-2 text-xs font-bold'
-        }`}
+        className={`inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/20 text-white shadow-xs backdrop-blur-md transition hover:bg-black/30 ${compactMobile ? 'px-2.5 py-1.5 text-[11px] font-bold' : 'px-3.5 py-2 text-xs font-bold'
+          }`}
         aria-expanded={langOpen}
         aria-label="Select Language"
       >
@@ -171,11 +159,10 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
               setLanguage('hi');
               setLangOpen(false);
             }}
-            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${
-              language === 'hi'
-                ? 'bg-primary/10 text-primary'
-                : 'text-slate-700 hover:bg-slate-50'
-            }`}
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${language === 'hi'
+              ? 'bg-primary/10 text-primary'
+              : 'text-slate-700 hover:bg-slate-50'
+              }`}
           >
             <span className="flex items-center gap-2">
               <Languages size={14} className="text-primary" />
@@ -190,11 +177,10 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
               setLanguage('en');
               setLangOpen(false);
             }}
-            className={`mt-0.5 flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${
-              language === 'en'
-                ? 'bg-primary/10 text-primary'
-                : 'text-slate-700 hover:bg-slate-50'
-            }`}
+            className={`mt-0.5 flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${language === 'en'
+              ? 'bg-primary/10 text-primary'
+              : 'text-slate-700 hover:bg-slate-50'
+              }`}
           >
             <span className="flex items-center gap-2">
               <Globe size={14} className="text-slate-500" />
@@ -208,26 +194,15 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
   );
 
   return (
-    <header
-      className="no-print sticky top-0 z-40 shadow-md"
+    <>
+      <header
+        className="no-print sticky top-0 z-40 shadow-md"
       style={{
         background: 'linear-gradient(95deg, #0b3c49 0%, #0f4c5c 52%, #244755 100%)',
       }}
     >
-      {/* Decorative Heritage Silhouette & Accent Swooshes */}
+      {/* Decorative Accent Swooshes */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <svg
-          className="absolute left-1/3 bottom-0 h-20 w-72 opacity-[0.12] sm:left-[28%] sm:h-24 sm:w-96"
-          viewBox="0 0 360 100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 100V80H28V58L40 46L52 58V80H72V50C72 35 88 26 88 18C88 26 104 35 104 50V80H122V44L142 22L162 44V80H182V36C182 20 202 10 202 4C202 10 222 20 222 36V80H244V54L258 40L272 54V80H295V60L308 48L321 60V80H360V100H0Z"
-            fill="#ffffff"
-          />
-        </svg>
-
         <svg
           className="absolute inset-x-0 bottom-0 h-9 w-full"
           viewBox="0 0 1440 48"
@@ -252,17 +227,6 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
       <div className="relative mx-auto max-w-[1340px] px-3 sm:px-6">
         <div className="flex items-center justify-between gap-2 py-2.5 sm:py-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            {showCertificateDownload && (
-              <button
-                type="button"
-                onClick={() => setMobileNavOpen((prev) => !prev)}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition lg:hidden"
-                aria-label="Toggle Navigation"
-              >
-                {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-            )}
-
             <NavLink to="/information" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
               <div className="shrink-0 transition-transform duration-200 group-hover:scale-105">
                 <SamajEmblem size={42} withBadge />
@@ -287,10 +251,9 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
                     key={item.to}
                     to={item.to}
                     className={({ isActive }) =>
-                      `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                        isActive
-                          ? 'bg-white text-primary shadow-2xs border border-white'
-                          : 'text-white/90 hover:bg-white/10 hover:text-white border border-transparent'
+                      `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition ${isActive
+                        ? 'bg-white text-primary shadow-2xs border border-white'
+                        : 'text-white/90 hover:bg-white/10 hover:text-white border border-transparent'
                       }`
                     }
                   >
@@ -301,8 +264,12 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
               </nav>
             )}
 
-            <div className={showCertificateDownload ? 'hidden lg:block' : 'block'}>
+            {/* Language Dropdown - always visible in top bar (compact on mobile, full on desktop) */}
+            <div className="hidden sm:block">
               {renderLanguageDropdown(false)}
+            </div>
+            <div className="block sm:hidden">
+              {renderLanguageDropdown(true)}
             </div>
 
             {isDashboardRole && user ? (
@@ -327,9 +294,8 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
             ) : (
               <NavLink
                 to="/login"
-                className={`${
-                  showCertificateDownload ? 'hidden sm:inline-flex' : 'inline-flex'
-                } items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs transition hover:bg-white/25`}
+                className={`${showCertificateDownload ? 'hidden sm:inline-flex' : 'inline-flex'
+                  } items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs transition hover:bg-white/25`}
               >
                 <LogIn size={14} />
                 <span>{t.navLogin}</span>
@@ -337,82 +303,35 @@ export const Header: React.FC<HeaderProps> = ({ showCertificateDownload = true }
             )}
           </div>
         </div>
-
-        {/* Mobile Public Portal Secondary Bar */}
-        {showCertificateDownload && (
-          <div className="flex items-center justify-between gap-1 border-t border-white/15 py-2 lg:hidden">
-            <nav className="flex flex-1 items-center justify-around gap-1">
-              {publicNavItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-bold transition ${
-                      isActive
-                        ? 'bg-white text-primary'
-                        : 'text-white/85 hover:text-white'
-                    }`
-                  }
-                >
-                  {item.icon}
-                  <span className="truncate max-w-[70px]">{item.mobileLabel}</span>
-                </NavLink>
-              ))}
-            </nav>
-
-            <div className="shrink-0 pl-1">
-              {renderLanguageDropdown(true)}
-            </div>
-          </div>
-        )}
       </div>
+    </header>
 
-      {/* Mobile Hamburger Slide-Down Menu */}
-      {showCertificateDownload && mobileNavOpen && (
-        <div className="border-t border-white/15 bg-[#0b3c49]/95 px-4 py-3 backdrop-blur-md lg:hidden">
-          <div className="space-y-1.5">
+      {/* Mobile Fixed Bottom Navigation Bar (Public Portal) */}
+      {showCertificateDownload && (
+        <nav
+          aria-label="Mobile Navigation"
+          className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(15,76,92,0.08)] lg:hidden"
+        >
+          <div className="mx-auto grid max-w-lg grid-cols-3 gap-1.5 px-2.5 py-1.5">
             {publicNavItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                onClick={() => setMobileNavOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
+                  `flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[10.5px] font-bold transition ${
                     isActive
-                      ? 'bg-white text-primary'
-                      : 'text-white/90 hover:bg-white/10'
+                      ? 'bg-primary text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-primary'
                   }`
                 }
               >
-                {item.icon}
-                <span>{item.label}</span>
+                <span className="shrink-0">{item.icon}</span>
+                <span className="text-center leading-tight">{item.label}</span>
               </NavLink>
             ))}
-
-            <div className="border-t border-white/10 pt-2 mt-2">
-              {isDashboardRole && user ? (
-                <NavLink
-                  to={getDashboardPathForRole(role)}
-                  onClick={() => setMobileNavOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl bg-white/15 px-3.5 py-2.5 text-xs font-extrabold text-white"
-                >
-                  <LayoutDashboard size={15} />
-                  <span>{roleLabel}</span>
-                </NavLink>
-              ) : (
-                <NavLink
-                  to="/login"
-                  onClick={() => setMobileNavOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl bg-white/15 px-3.5 py-2.5 text-xs font-extrabold text-white"
-                >
-                  <LogIn size={15} />
-                  <span>{t.navLogin}</span>
-                </NavLink>
-              )}
-            </div>
           </div>
-        </div>
+        </nav>
       )}
-    </header>
+    </>
   );
 };
