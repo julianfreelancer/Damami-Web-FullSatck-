@@ -17,10 +17,13 @@ button, input, select, textarea { font: inherit; }
 @media print {
   @page {
     size: A4 landscape;
-    margin: 8mm;
+    margin: 5mm;
   }
+  html,
   body {
     background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .no-print {
     display: none !important;
@@ -38,4 +41,36 @@ button, input, select, textarea { font: inherit; }
     transform: none !important;
     width: 100% !important;
   }
+  body.printing-certificate > *:not(#certificate-print-root) {
+    display: none !important;
+  }
+  body.printing-certificate #certificate-print-root {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  body.printing-certificate #certificate-print-root .certificate {
+    width: 1054px !important;
+    height: 745px !important;
+    max-width: 100% !important;
+    max-height: 198mm !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  body.printing-certificate * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+#certificate-print-root {
+  display: none;
 }

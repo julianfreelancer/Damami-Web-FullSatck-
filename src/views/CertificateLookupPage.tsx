@@ -12,10 +12,8 @@ import {
   LockKeyhole,
   MapPin,
   Phone,
-  Printer,
   RotateCcw,
   Search,
-  Share2,
   UserCheck,
   XCircle,
 } from 'lucide-react';
@@ -118,36 +116,6 @@ export default function CertificateLookupPage() {
       });
     } finally {
       setDownloading(false);
-    }
-  };
-
-  const handleShare = async () => {
-    if (!certData) return;
-    const shareTitle = t.certificateTitle;
-    const shareText = isHi
-      ? `${t.appTitle} - ${certData.name} (पंजीयन क्र.: ${certData.registration})`
-      : `${t.appTitle} - ${certData.name} (Reg ID: ${certData.registration})`;
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-        return;
-      } catch {
-        // fallback to clipboard
-      }
-    }
-
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-        showAlert.success(
-          isHi ? 'विवरण कॉपी किया गया' : 'Details Copied',
-          isHi ? 'प्रमाण-पत्र विवरण क्लिपबोर्ड पर कॉपी हो गया है।' : 'Certificate details copied to clipboard.',
-        );
-      }
-    } catch {
-      showAlert.success(shareTitle, shareText);
     }
   };
 
@@ -406,24 +374,6 @@ export default function CertificateLookupPage() {
                   >
                     <Download size={15} />
                     <span>{downloading ? t.downloading : isHi ? 'डाउनलोड PDF' : 'Download PDF'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-primary/30 hover:bg-slate-50 transition"
-                  >
-                    <Printer size={15} />
-                    <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-primary/30 hover:bg-slate-50 transition"
-                  >
-                    <Share2 size={15} />
-                    <span>{isHi ? 'साझा करें' : 'Share'}</span>
                   </button>
                 </div>
               </div>

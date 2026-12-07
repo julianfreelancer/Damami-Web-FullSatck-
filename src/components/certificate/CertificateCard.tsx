@@ -28,21 +28,30 @@ const ACCENT_LINE = 'rgba(15, 76, 92, 0.45)';
 const PARCHMENT = '#fffdf7';
 const TEXT_BODY = '#1e3842';
 const PILL_BG = '#f0f8fa';
-const PILL_BORDER = 'rgba(15, 76, 92, 0.25)';
+const PILL_BORDER = 'rgba(15, 76, 92, 0.28)';
 const REG_BG = '#f4efe2';
 const REG_BORDER = 'rgba(15, 76, 92, 0.35)';
 
+/**
+ * Computes explicit coordinates for each corner flourish without CSS or SVG transforms
+ * so html2canvas v1.4 renders all 4 corners reliably.
+ */
 function CornerFlourish({
+  corner,
   positionStyle,
-  transform,
 }: {
+  corner: 'tl' | 'tr' | 'bl' | 'br';
   positionStyle: React.CSSProperties;
-  transform?: string;
 }) {
+  const flipX = corner === 'tr' || corner === 'br';
+  const flipY = corner === 'bl' || corner === 'br';
+  const px = (x: number) => (flipX ? 80 - x : x);
+  const py = (y: number) => (flipY ? 80 - y : y);
+
   return (
     <svg
-      width="74"
-      height="74"
+      width="72"
+      height="72"
       viewBox="0 0 80 80"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -50,40 +59,56 @@ function CornerFlourish({
         position: 'absolute',
         pointerEvents: 'none',
         zIndex: 25,
-        transform,
+        display: 'block',
         ...positionStyle,
       }}
       aria-hidden="true"
     >
       <path
-        d="M6 6H54C36 6 24 14 16 24C10 32 6 42 6 54V6Z"
+        d={`M${px(6)} ${py(6)} H${px(54)} C${px(36)} ${py(6)} ${px(24)} ${py(14)} ${px(16)} ${py(24)} C${px(10)} ${py(32)} ${px(6)} ${py(42)} ${px(6)} ${py(54)} Z`}
         stroke="#0f4c5c"
         strokeWidth="1.6"
         fill="none"
       />
       <path
-        d="M12 12C24 12 31 15 36 20C28 20 22 23 19 30C15 24 12 19 12 12Z"
+        d={`M${px(12)} ${py(12)} C${px(24)} ${py(12)} ${px(31)} ${py(15)} ${px(36)} ${py(20)} C${px(28)} ${py(20)} ${px(22)} ${py(23)} ${px(19)} ${py(30)} C${px(15)} ${py(24)} ${px(12)} ${py(19)} ${px(12)} ${py(12)} Z`}
         fill="#315d70"
         fillOpacity="0.22"
         stroke="#315d70"
         strokeWidth="1.2"
       />
       <path
-        d="M6 6C20 10 27 17 31 31"
+        d={`M${px(6)} ${py(6)} C${px(20)} ${py(10)} ${px(27)} ${py(17)} ${px(31)} ${py(31)}`}
         stroke="#315d70"
         strokeWidth="1.4"
         strokeLinecap="round"
       />
-      <circle cx="14" cy="14" r="2.6" fill="#0f4c5c" />
-      <circle cx="42" cy="11" r="1.8" fill="#315d70" />
-      <circle cx="11" cy="42" r="1.8" fill="#315d70" />
+      <circle cx={px(14)} cy={py(14)} r="2.6" fill="#0f4c5c" />
+      <circle cx={px(42)} cy={py(11)} r="1.8" fill="#315d70" />
+      <circle cx={px(11)} cy={py(42)} r="1.8" fill="#315d70" />
       <path
-        d="M28 11C33 14 37 18 39 24M11 28C14 33 18 37 24 39"
+        d={`M${px(28)} ${py(11)} C${px(33)} ${py(14)} ${px(37)} ${py(18)} ${px(39)} ${py(24)} M${px(11)} ${py(28)} C${px(14)} ${py(33)} ${px(18)} ${py(37)} ${px(24)} ${py(39)}`}
         stroke="#315d70"
         strokeWidth="1.2"
         strokeLinecap="round"
       />
     </svg>
+  );
+}
+
+function LabelText({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        height: '30px',
+        lineHeight: 1,
+        verticalAlign: 'middle',
+      }}
+    >
+      {children}
+    </span>
   );
 }
 
@@ -97,15 +122,18 @@ function DataPill({
   return (
     <span
       style={{
-        display: 'inline-block',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '30px',
         backgroundColor: PILL_BG,
         border: `1px solid ${PILL_BORDER}`,
         borderRadius: '6px',
-        padding: highlight ? '2px 14px' : '1px 11px',
+        padding: highlight ? '0 13px' : '0 11px',
         color: highlight ? PRIMARY : TEXT_BODY,
         fontWeight: highlight ? 800 : 700,
-        lineHeight: 1.45,
-        margin: '0 2px',
+        lineHeight: 1,
+        verticalAlign: 'middle',
       }}
     >
       {value || '—'}
@@ -151,7 +179,7 @@ export function CertificateContent({
         backgroundColor: PARCHMENT,
         backgroundImage: 'radial-gradient(circle at 50% 42%, #ffffff 0%, #fffdf7 75%, #f4efe2 100%)',
         color: TEXT_BODY,
-        padding: '28px 42px 26px',
+        padding: '26px 40px 24px',
       }}
     >
       {/* Triple Heritage Primary + Accent Frame */}
@@ -168,81 +196,66 @@ export function CertificateContent({
         style={{ inset: '10px', border: `1px solid rgba(15, 76, 92, 0.4)` }}
       />
 
-      {/* Four Corner Filigree Ornaments */}
-      <CornerFlourish positionStyle={{ top: '12px', left: '12px' }} />
-      <CornerFlourish positionStyle={{ top: '12px', right: '12px' }} transform="scaleX(-1)" />
-      <CornerFlourish positionStyle={{ bottom: '12px', left: '12px' }} transform="scaleY(-1)" />
-      <CornerFlourish positionStyle={{ bottom: '12px', right: '12px' }} transform="scale(-1, -1)" />
+      {/* Four Corner Filigree Ornaments (Zero transforms for html2canvas) */}
+      <CornerFlourish corner="tl" positionStyle={{ top: '12px', left: '12px' }} />
+      <CornerFlourish corner="tr" positionStyle={{ top: '12px', right: '12px' }} />
+      <CornerFlourish corner="bl" positionStyle={{ bottom: '12px', left: '12px' }} />
+      <CornerFlourish corner="br" positionStyle={{ bottom: '12px', right: '12px' }} />
 
-      {/* Bottom Sweeping Decorative Wave Accent */}
-      <svg
-        viewBox="0 0 1123 80"
-        preserveAspectRatio="none"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{
-          position: 'absolute',
-          left: '10px',
-          right: '10px',
-          bottom: '10px',
-          width: 'calc(100% - 20px)',
-          height: '54px',
-          pointerEvents: 'none',
-          zIndex: 5,
-        }}
+      {/* Bottom Sweeping Decorative Wave Accent (Explicit height for html2canvas) */}
+      <div
+        className="pointer-events-none absolute overflow-hidden"
+        style={{ inset: '10px', zIndex: 5 }}
         aria-hidden="true"
       >
-        <path
-          d="M0 14C115 54 250 70 430 78H0V14Z"
-          fill="#0b3c49"
-        />
-        <path
-          d="M0 28C110 60 235 73 400 80H0V28Z"
-          fill="#0f4c5c"
-        />
-        <path
-          d="M0 36C105 62 220 74 375 80H275C165 73 78 59 0 43V36Z"
-          fill="#315d70"
-        />
-        <path
-          d="M1123 14C1008 54 873 70 693 78H1123V14Z"
-          fill="#0b3c49"
-        />
-        <path
-          d="M1123 28C1013 60 888 73 723 80H1123V28Z"
-          fill="#0f4c5c"
-        />
-        <path
-          d="M1123 36C1018 62 903 74 748 80H848C958 73 1045 59 1123 43V36Z"
-          fill="#315d70"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 1103 50"
+          width="1103"
+          height="50"
+          xmlns="http://www.w3.org/2000/svg"
+          style={{
+            position: 'absolute',
+            left: 0,
+            bottom: 0,
+            width: '100%',
+            height: '50px',
+            display: 'block',
+          }}
+        >
+          <path d="M0 8C115 34 245 44 420 50H0V8Z" fill="#0b3c49" />
+          <path d="M0 18C110 38 230 46 390 50H0V18Z" fill="#0f4c5c" />
+          <path d="M0 24C105 40 215 47 365 50H265C160 45 75 37 0 28V24Z" fill="#315d70" />
+          <path d="M1103 8C988 34 858 44 683 50H1103V8Z" fill="#0b3c49" />
+          <path d="M1103 18C993 38 873 46 713 50H1103V18Z" fill="#0f4c5c" />
+          <path d="M1103 24C998 40 888 47 738 50H838C943 45 1028 37 1103 28V24Z" fill="#315d70" />
+        </svg>
+      </div>
 
       {/* Subtle Center Watermark Emblem */}
       <div
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
         style={{ opacity: 0.04, zIndex: 1 }}
       >
-        <SamajEmblem size={340} />
+        <SamajEmblem size={320} />
       </div>
 
       {/* HEADER SECTION */}
-      <header className="relative z-10 text-center" style={{ paddingTop: '2px' }}>
+      <header className="relative z-10 text-center">
         {/* Top Crest Emblem */}
-        <div className="mx-auto mb-1 flex items-center justify-center">
+        <div className="mx-auto mb-1.5 flex items-center justify-center">
           <div
             style={{
-              width: '56px',
-              height: '56px',
+              width: '54px',
+              height: '54px',
               borderRadius: '9999px',
               backgroundColor: '#ffffff',
               border: `2px solid ${ACCENT_LINE}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(15, 76, 92, 0.14)',
             }}
           >
-            <SamajEmblem size={44} />
+            <SamajEmblem size={42} />
           </div>
         </div>
 
@@ -250,11 +263,11 @@ export function CertificateContent({
         <h1
           style={{
             color: PRIMARY,
-            fontSize: '36px',
+            fontSize: '34px',
             fontWeight: 900,
-            lineHeight: 1.15,
+            lineHeight: 1.35,
             letterSpacing: '0.01em',
-            margin: '2px 0 6px',
+            margin: '0 0 12px',
           }}
         >
           {t.certificateOrgName}
@@ -263,7 +276,7 @@ export function CertificateContent({
         {/* Tapered Ornamental Divider */}
         <div
           className="mx-auto flex items-center justify-center gap-2"
-          style={{ maxWidth: '420px', marginBottom: '10px' }}
+          style={{ maxWidth: '420px', marginBottom: '12px' }}
         >
           <div
             style={{
@@ -288,51 +301,50 @@ export function CertificateContent({
 
         {/* Ribbon Banner Heading */}
         <div className="mx-auto flex items-center justify-center">
-          <div
-            className="relative inline-flex items-center justify-center"
-            style={{ minWidth: '420px', maxWidth: '90%' }}
-          >
-            {/* Left Ribbon Tail */}
+          <div className="flex items-center justify-center">
             <svg
-              width="26"
-              height="38"
-              viewBox="0 0 26 38"
+              width="24"
+              height="40"
+              viewBox="0 0 24 40"
               fill="none"
-              style={{ marginRight: '-2px', flexShrink: 0 }}
+              style={{ flexShrink: 0, display: 'block' }}
               aria-hidden="true"
             >
-              <path d="M0 2H26V36H0L10 19L0 2Z" fill="#315d70" />
-              <path d="M18 2H26V36H18V2Z" fill="#244755" />
+              <path d="M0 0H24V40H0L9 20L0 0Z" fill="#315d70" />
+              <path d="M17 0H24V40H17V0Z" fill="#244755" />
             </svg>
 
             <div
               style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: '40px',
                 background: 'linear-gradient(90deg, #0b3c49 0%, #0f4c5c 50%, #0b3c49 100%)',
                 borderTop: `2px solid ${SECONDARY}`,
                 borderBottom: `2px solid ${SECONDARY}`,
-                padding: '6px 34px',
+                padding: '0 32px',
                 color: '#ffffff',
-                fontSize: '21px',
+                fontSize: '20px',
                 fontWeight: 900,
                 letterSpacing: '0.02em',
-                lineHeight: 1.25,
+                lineHeight: 1,
                 whiteSpace: 'nowrap',
               }}
             >
               {t.certificateDocHeading}
             </div>
 
-            {/* Right Ribbon Tail */}
             <svg
-              width="26"
-              height="38"
-              viewBox="0 0 26 38"
+              width="24"
+              height="40"
+              viewBox="0 0 24 40"
               fill="none"
-              style={{ marginLeft: '-2px', flexShrink: 0 }}
+              style={{ flexShrink: 0, display: 'block' }}
               aria-hidden="true"
             >
-              <path d="M26 2H0V36H26L16 19L26 2Z" fill="#315d70" />
-              <path d="M8 2H0V36H8V2Z" fill="#244755" />
+              <path d="M24 0H0V40H24L15 20L24 0Z" fill="#315d70" />
+              <path d="M7 0H0V40H7V0Z" fill="#244755" />
             </svg>
           </div>
         </div>
@@ -343,75 +355,76 @@ export function CertificateContent({
         className="relative z-10 my-auto text-center"
         style={{
           color: TEXT_BODY,
-          fontSize: '17px',
+          fontSize: '16.5px',
           fontWeight: 600,
-          lineHeight: 1.85,
-          padding: '6px 26px',
+          padding: '8px 24px',
         }}
       >
-        <div className="mx-auto space-y-2.5" style={{ maxWidth: '880px' }}>
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <span>{t.certHonorable}</span>
+        <div className="mx-auto space-y-3" style={{ maxWidth: '880px' }}>
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+            <LabelText>{t.certHonorable}</LabelText>
             <DataPill value={d.name} highlight />
-            <span>{t.certFatherOf}</span>
+            <LabelText>{t.certFatherOf}</LabelText>
             <DataPill value={d.father} highlight />
-          </p>
+          </div>
 
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <span>{t.certCaste}</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+            <LabelText>{t.certCaste}</LabelText>
             <DataPill value={d.caste} />
-            <span>{t.certGotra}</span>
+            <LabelText>{t.certGotra}</LabelText>
             <DataPill value={d.gotra} />
-            <span>{t.certResidentOf}</span>
+            <LabelText>{t.certResidentOf}</LabelText>
             <DataPill value={d.village} />
-            <span>{t.certTehsil}</span>
+            <LabelText>{t.certTehsil}</LabelText>
             <DataPill value={d.tehsil} />
-          </p>
+          </div>
 
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <span>{t.certDistrict}</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+            <LabelText>{t.certDistrict}</LabelText>
             <DataPill value={d.district} />
-            <span>{t.certStateSuffix}</span>
-          </p>
+            <LabelText>{t.certStateSuffix}</LabelText>
+          </div>
 
           <p
             style={{
               color: TEXT_BODY,
-              fontSize: '16px',
+              fontSize: '15.5px',
               fontWeight: 600,
-              paddingTop: '4px',
+              lineHeight: 1.5,
+              paddingTop: '2px',
+              margin: 0,
             }}
           >
             {t.certGrantText}
           </p>
 
           {/* Registration Number Badge */}
-          <div style={{ paddingTop: '6px' }}>
+          <div className="flex justify-center pt-1.5">
             <div
+              className="inline-flex items-center justify-center gap-2.5"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '10px',
+                height: '38px',
                 backgroundColor: REG_BG,
                 border: `1.5px solid ${REG_BORDER}`,
                 borderRadius: '10px',
-                padding: '6px 20px',
-                color: PRIMARY_DARK,
+                padding: '0 22px',
+                lineHeight: 1,
               }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="4" y="3" width="16" height="18" rx="2.5" stroke="#0f4c5c" strokeWidth="2" />
                 <path d="M8 8H16M8 12H16M8 16H12" stroke="#0f4c5c" strokeWidth="2" strokeLinecap="round" />
               </svg>
-              <span style={{ fontSize: '15px', fontWeight: 700, color: SECONDARY }}>
+              <span style={{ fontSize: '15px', fontWeight: 700, color: SECONDARY, lineHeight: 1 }}>
                 {t.certRegNoLabel}
               </span>
               <span
                 style={{
-                  fontSize: '18px',
+                  fontSize: '17px',
                   fontWeight: 900,
                   letterSpacing: '0.04em',
                   color: PRIMARY_DARK,
+                  lineHeight: 1,
                 }}
               >
                 {d.registration}
@@ -425,7 +438,7 @@ export function CertificateContent({
       <footer
         className="relative z-10"
         style={{
-          padding: '8px 36px 20px',
+          padding: '6px 34px 20px',
         }}
       >
         <div className="flex items-end justify-between gap-4">
@@ -436,6 +449,7 @@ export function CertificateContent({
               color: TEXT_BODY,
               fontSize: '14px',
               fontWeight: 700,
+              lineHeight: 1.35,
               minWidth: '190px',
             }}
           >
@@ -466,8 +480,8 @@ export function CertificateContent({
           <div className="flex flex-col items-center">
             <div
               style={{
-                width: '62px',
-                height: '62px',
+                width: '60px',
+                height: '60px',
                 borderRadius: '9999px',
                 border: `2px solid ${PRIMARY}`,
                 backgroundColor: '#ffffff',
@@ -489,7 +503,7 @@ export function CertificateContent({
                   backgroundColor: PILL_BG,
                 }}
               >
-                <SamajEmblem size={36} />
+                <SamajEmblem size={34} />
               </div>
             </div>
             <span
@@ -500,6 +514,7 @@ export function CertificateContent({
                 color: PRIMARY,
                 letterSpacing: '0.02em',
                 whiteSpace: 'nowrap',
+                lineHeight: 1.2,
               }}
             >
               {t.certOfficialStamp}
@@ -513,6 +528,7 @@ export function CertificateContent({
               color: PRIMARY,
               fontSize: '14px',
               fontWeight: 800,
+              lineHeight: 1.3,
               minWidth: '210px',
               justifyContent: 'flex-end',
             }}
@@ -525,7 +541,7 @@ export function CertificateContent({
                   borderBottom: `1.5px solid rgba(15, 76, 92, 0.45)`,
                 }}
               />
-              <p>{t.certSecretary}</p>
+              <p style={{ margin: 0 }}>{t.certSecretary}</p>
             </div>
             <div style={{ minWidth: '88px' }}>
               <div
@@ -535,7 +551,7 @@ export function CertificateContent({
                   borderBottom: `1.5px solid rgba(15, 76, 92, 0.45)`,
                 }}
               />
-              <p>{t.certPresident}</p>
+              <p style={{ margin: 0 }}>{t.certPresident}</p>
             </div>
           </div>
         </div>

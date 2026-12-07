@@ -14,11 +14,9 @@ import {
   LockKeyhole,
   Maximize2,
   Minimize2,
-  Printer,
   QrCode,
   RefreshCw,
   Search,
-  Share2,
   UserCheck,
 } from "lucide-react";
 import { useNavigate } from "@/lib/router";
@@ -213,50 +211,6 @@ export default function PaymentPage() {
       });
     } finally {
       setDownloading(false);
-    }
-  };
-
-  const handlePrintCertificate = () => {
-    if (!canDownloadCertificate) {
-      showAlert.warning(
-        isHi ? "प्रिंट लॉक है" : "Print Locked",
-        isHi
-          ? "सत्यापन और ₹500 शुल्क भुगतान पूर्ण होने के बाद प्रमाण-पत्र प्रिंट किया जा सकेगा।"
-          : "Printing unlocks after verification and ₹500 fee payment.",
-      );
-      return;
-    }
-    window.print();
-  };
-
-  const handleShareCertificate = async () => {
-    const shareTitle = t.certificateTitle;
-    const shareText = isHi
-      ? `${t.appTitle} - ${certData.name || "सदस्य"} (पंजीयन क्र.: ${certData.registration})`
-      : `${t.appTitle} - ${certData.name || "Member"} (Reg ID: ${certData.registration})`;
-    const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-        return;
-      } catch {
-        // fallback to clipboard if user cancels or native share fails
-      }
-    }
-
-    try {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-        showAlert.success(
-          isHi ? "विवरण कॉपी किया गया" : "Details Copied",
-          isHi
-            ? "प्रमाण-पत्र का विवरण और लिंक क्लिपबोर्ड पर कॉपी हो गया है।"
-            : "Certificate details and link copied to clipboard.",
-        );
-      }
-    } catch {
-      showAlert.success(shareTitle, shareText);
     }
   };
 
@@ -846,24 +800,6 @@ export default function PaymentPage() {
                         ? "डाउनलोड PDF"
                         : "Download PDF"}
                   </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handlePrintCertificate}
-                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-primary/30 hover:bg-slate-50"
-                >
-                  <Printer size={15} />
-                  <span>{isHi ? "प्रिंट करें" : "Print"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleShareCertificate}
-                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-primary/30 hover:bg-slate-50"
-                >
-                  <Share2 size={15} />
-                  <span>{isHi ? "साझा करें" : "Share"}</span>
                 </button>
 
                 <button
