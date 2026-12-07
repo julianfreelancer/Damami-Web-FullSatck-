@@ -103,7 +103,7 @@ function LabelText({ children }: { children: React.ReactNode }) {
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        height: '30px',
+        height: '38px',
         lineHeight: 1,
         verticalAlign: 'middle',
       }}
@@ -126,11 +126,11 @@ function DataPill({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        height: '30px',
+        height: '38px',
         backgroundColor: PILL_BG,
         border: `1px solid ${PILL_BORDER}`,
-        borderRadius: '6px',
-        padding: highlight ? '0 13px' : '0 11px',
+        borderRadius: '7px',
+        padding: highlight ? '0 16px' : '0 14px',
         color: highlight ? PRIMARY : TEXT_BODY,
         fontWeight: highlight ? 800 : 700,
         lineHeight: 1,
@@ -180,7 +180,7 @@ export function CertificateContent({
         backgroundColor: PARCHMENT,
         backgroundImage: 'radial-gradient(circle at 50% 42%, #ffffff 0%, #fffdf7 75%, #f4efe2 100%)',
         color: TEXT_BODY,
-        padding: '26px 40px 24px',
+        padding: '22px 40px 22px',
       }}
     >
       {/* Triple Heritage Primary + Accent Frame */}
@@ -243,11 +243,11 @@ export function CertificateContent({
       {/* HEADER SECTION */}
       <header className="relative z-10 text-center">
         {/* Top Crest Emblem */}
-        <div className="mx-auto mb-1.5 flex items-center justify-center">
+        <div className="mx-auto mb-2 flex items-center justify-center">
           <div
             style={{
-              width: '54px',
-              height: '54px',
+              width: '64px',
+              height: '64px',
               borderRadius: '9999px',
               backgroundColor: '#ffffff',
               border: `2px solid ${ACCENT_LINE}`,
@@ -256,7 +256,7 @@ export function CertificateContent({
               justifyContent: 'center',
             }}
           >
-            <SamajEmblem size={42} />
+            <SamajEmblem size={50} />
           </div>
         </div>
 
@@ -264,9 +264,9 @@ export function CertificateContent({
         <h1
           style={{
             color: PRIMARY,
-            fontSize: '34px',
+            fontSize: '44px',
             fontWeight: 900,
-            lineHeight: 1.35,
+            lineHeight: 1.25,
             letterSpacing: '0.01em',
             margin: '0 0 4px',
           }}
@@ -278,7 +278,7 @@ export function CertificateContent({
         <p
           style={{
             color: SECONDARY,
-            fontSize: '14px',
+            fontSize: '17px',
             fontWeight: 800,
             letterSpacing: '0.03em',
             lineHeight: 1.2,
@@ -318,8 +318,8 @@ export function CertificateContent({
         <div className="mx-auto flex items-center justify-center">
           <div className="flex items-center justify-center">
             <svg
-              width="24"
-              height="40"
+              width="28"
+              height="48"
               viewBox="0 0 24 40"
               fill="none"
               style={{ flexShrink: 0, display: 'block' }}
@@ -334,13 +334,13 @@ export function CertificateContent({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                height: '40px',
+                height: '48px',
                 background: 'linear-gradient(90deg, #0b3c49 0%, #0f4c5c 50%, #0b3c49 100%)',
                 borderTop: `2px solid ${SECONDARY}`,
                 borderBottom: `2px solid ${SECONDARY}`,
-                padding: '0 32px',
+                padding: '0 40px',
                 color: '#ffffff',
-                fontSize: '20px',
+                fontSize: '24px',
                 fontWeight: 900,
                 letterSpacing: '0.02em',
                 lineHeight: 1,
@@ -351,8 +351,8 @@ export function CertificateContent({
             </div>
 
             <svg
-              width="24"
-              height="40"
+              width="28"
+              height="48"
               viewBox="0 0 24 40"
               fill="none"
               style={{ flexShrink: 0, display: 'block' }}
@@ -370,20 +370,20 @@ export function CertificateContent({
         className="relative z-10 my-auto text-center"
         style={{
           color: TEXT_BODY,
-          fontSize: '16.5px',
+          fontSize: '21px',
           fontWeight: 600,
-          padding: '8px 24px',
+          padding: '8px 16px',
         }}
       >
-        <div className="mx-auto space-y-3" style={{ maxWidth: '880px' }}>
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+        <div className="mx-auto space-y-4" style={{ maxWidth: '940px' }}>
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2">
             <LabelText>{t.certHonorable}</LabelText>
             <DataPill value={d.name} highlight />
             <LabelText>{t.certFatherOf}</LabelText>
             <DataPill value={d.father} highlight />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2">
             <LabelText>{t.certCaste}</LabelText>
             <DataPill value={d.caste} />
             <LabelText>{t.certGotra}</LabelText>
@@ -394,7 +394,7 @@ export function CertificateContent({
             <DataPill value={d.tehsil} />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2">
             <LabelText>{t.certDistrict}</LabelText>
             <DataPill value={d.district} />
             <LabelText>{t.certStateSuffix}</LabelText>
@@ -403,10 +403,10 @@ export function CertificateContent({
           <p
             style={{
               color: TEXT_BODY,
-              fontSize: '15.5px',
+              fontSize: '19px',
               fontWeight: 600,
               lineHeight: 1.5,
-              paddingTop: '2px',
+              paddingTop: '4px',
               margin: 0,
             }}
           >
@@ -414,28 +414,28 @@ export function CertificateContent({
           </p>
 
           {/* Registration Number Badge */}
-          <div className="flex justify-center pt-1.5">
+          <div className="flex justify-center pt-2">
             <div
-              className="inline-flex items-center justify-center gap-2.5"
+              className="inline-flex items-center justify-center gap-3"
               style={{
-                height: '38px',
+                height: '46px',
                 backgroundColor: REG_BG,
                 border: `1.5px solid ${REG_BORDER}`,
                 borderRadius: '10px',
-                padding: '0 22px',
+                padding: '0 28px',
                 lineHeight: 1,
               }}
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="4" y="3" width="16" height="18" rx="2.5" stroke="#0f4c5c" strokeWidth="2" />
                 <path d="M8 8H16M8 12H16M8 16H12" stroke="#0f4c5c" strokeWidth="2" strokeLinecap="round" />
               </svg>
-              <span style={{ fontSize: '15px', fontWeight: 700, color: SECONDARY, lineHeight: 1 }}>
+              <span style={{ fontSize: '18px', fontWeight: 700, color: SECONDARY, lineHeight: 1 }}>
                 {t.certRegNoLabel}
               </span>
               <span
                 style={{
-                  fontSize: '17px',
+                  fontSize: '21px',
                   fontWeight: 900,
                   letterSpacing: '0.04em',
                   color: PRIMARY_DARK,
@@ -453,23 +453,23 @@ export function CertificateContent({
       <footer
         className="relative z-10"
         style={{
-          padding: '6px 34px 20px',
+          padding: '4px 34px 20px',
         }}
       >
         <div className="flex items-end justify-between gap-4">
           {/* Place & Date */}
           <div
-            className="text-left space-y-1.5"
+            className="text-left space-y-2"
             style={{
               color: TEXT_BODY,
-              fontSize: '14px',
+              fontSize: '17px',
               fontWeight: 700,
               lineHeight: 1.35,
-              minWidth: '190px',
+              minWidth: '210px',
             }}
           >
             <div className="flex items-center gap-2">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M12 21C12 21 18 14.5 18 9.5C18 6.18629 15.3137 3.5 12 3.5C8.68629 3.5 6 6.18629 6 9.5C6 14.5 12 21 12 21Z"
                   stroke="#0f4c5c"
@@ -482,7 +482,7 @@ export function CertificateContent({
             </div>
 
             <div className="flex items-center gap-2">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#0f4c5c" strokeWidth="2" />
                 <path d="M8 3V7M16 3V7M3 10H21" stroke="#0f4c5c" strokeWidth="2" strokeLinecap="round" />
               </svg>
@@ -495,8 +495,8 @@ export function CertificateContent({
           <div className="flex flex-col items-center">
             <div
               style={{
-                width: '60px',
-                height: '60px',
+                width: '72px',
+                height: '72px',
                 borderRadius: '9999px',
                 border: `2px solid ${PRIMARY}`,
                 backgroundColor: '#ffffff',
@@ -518,13 +518,13 @@ export function CertificateContent({
                   backgroundColor: PILL_BG,
                 }}
               >
-                <SamajEmblem size={34} />
+                <SamajEmblem size={42} />
               </div>
             </div>
             <span
               style={{
                 marginTop: '4px',
-                fontSize: '11px',
+                fontSize: '13px',
                 fontWeight: 800,
                 color: PRIMARY,
                 letterSpacing: '0.02em',
@@ -538,30 +538,30 @@ export function CertificateContent({
 
           {/* Officers Signatures */}
           <div
-            className="flex items-end gap-10 text-center"
+            className="flex items-end gap-12 text-center"
             style={{
               color: PRIMARY,
-              fontSize: '14px',
+              fontSize: '17px',
               fontWeight: 800,
               lineHeight: 1.3,
-              minWidth: '210px',
+              minWidth: '240px',
               justifyContent: 'flex-end',
             }}
           >
-            <div style={{ minWidth: '88px' }}>
+            <div style={{ minWidth: '100px' }}>
               <div
                 style={{
-                  height: '28px',
+                  height: '30px',
                   marginBottom: '5px',
                   borderBottom: `1.5px solid rgba(15, 76, 92, 0.45)`,
                 }}
               />
               <p style={{ margin: 0 }}>{t.certSecretary}</p>
             </div>
-            <div style={{ minWidth: '88px' }}>
+            <div style={{ minWidth: '100px' }}>
               <div
                 style={{
-                  height: '28px',
+                  height: '30px',
                   marginBottom: '5px',
                   borderBottom: `1.5px solid rgba(15, 76, 92, 0.45)`,
                 }}
