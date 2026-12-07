@@ -10,14 +10,32 @@ button, input, select, textarea { font: inherit; }
 
 .paper-pattern { background-image: radial-gradient(rgba(14,116,144,.045) .7px, transparent .7px); background-size: 10px 10px; }
 
-.certificate { min-height: 650px; }
+.certificate { min-height: 0; }
 .certificate-border { border: 4px solid #0f6fa5; border-radius: 2px; }
 .certificate-inner { border: 1px solid #55a6d0; border-radius: 2px; }
 
-@media (max-width: 640px) {
-  .certificate { min-height: 600px; }
-}
-
 @media print {
-  body { background: white; }
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+  body {
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-certificate-only {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+  .print-certificate-only > div {
+    transform: none !important;
+    width: 100% !important;
+  }
 }

@@ -29,7 +29,12 @@ export const UserDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-800 p-6 sm:p-8 text-white shadow-xl">
+      <div
+        className="relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-xl"
+        style={{
+          background: 'linear-gradient(95deg, #0b3c49 0%, #0f4c5c 52%, #244755 100%)',
+        }}
+      >
         <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
         <div className="relative max-w-2xl space-y-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
@@ -38,7 +43,7 @@ export const UserDashboardPage: React.FC = () => {
           <h2 className="text-2xl font-black sm:text-4xl">
             {t.welcome}, {userData?.name || user?.name}!
           </h2>
-          <p className="text-sm sm:text-base text-teal-100 leading-relaxed">
+          <p className="text-sm sm:text-base text-white/85 leading-relaxed">
             आपके समाज सदस्यता आवेदन की वर्तमान स्थिति नीचे दी गई है।
           </p>
         </div>
@@ -120,7 +125,7 @@ export const UserDashboardPage: React.FC = () => {
               {isPaid ? 'PDF प्रमाण-पत्र डाउनलोड करें' : '₹ 500 शुल्क का भुगतान करें'}
             </p>
           </div>
-          <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+          <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">
             {isPaid ? t.downloadCertificate : t.payNow} <ArrowRight size={14} />
           </span>
         </button>

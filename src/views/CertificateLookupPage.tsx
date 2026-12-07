@@ -7,12 +7,15 @@ import {
   Clock,
   CreditCard,
   Download,
+  FileCheck2,
   FileText,
   LockKeyhole,
   MapPin,
   Phone,
+  Printer,
   RotateCcw,
   Search,
+  Share2,
   UserCheck,
   XCircle,
 } from 'lucide-react';
@@ -22,6 +25,7 @@ import type { UserRecord } from '../types/user.types';
 import { sanitizeMobile } from '../utils/sanitize';
 import { showAlert } from '../utils/alert';
 import { CertificateCard } from '../components/certificate/CertificateCard';
+import { ResponsiveCertificateScaler } from '../components/certificate/ResponsiveCertificateScaler';
 import { VerificationStageBadge } from '../components/common/VerificationStageBadge';
 import { VerificationTimeline } from '../components/common/VerificationTimeline';
 import { buildCertificateData, executeCertificateDownload } from '../utils/certificateDownload';
@@ -117,6 +121,36 @@ export default function CertificateLookupPage() {
     }
   };
 
+  const handleShare = async () => {
+    if (!certData) return;
+    const shareTitle = t.certificateTitle;
+    const shareText = isHi
+      ? `${t.appTitle} - ${certData.name} (पंजीयन क्र.: ${certData.registration})`
+      : `${t.appTitle} - ${certData.name} (Reg ID: ${certData.registration})`;
+    const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+        showAlert.success(
+          isHi ? 'विवरण कॉपी किया गया' : 'Details Copied',
+          isHi ? 'प्रमाण-पत्र विवरण क्लिपबोर्ड पर कॉपी हो गया है।' : 'Certificate details copied to clipboard.',
+        );
+      }
+    } catch {
+      showAlert.success(shareTitle, shareText);
+    }
+  };
+
   const isPaid = selectedMember?.paymentStatus === 'paid';
   const isPending = selectedMember?.paymentStatus === 'pending';
   const verificationStage = selectedMember?.verificationStage || 'TEHSIL_PENDING';
@@ -132,9 +166,9 @@ export default function CertificateLookupPage() {
         : selectedMember?.superAdminVerification?.remarks;
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-5 pb-10">
       {/* Top Back Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="no-print flex items-center justify-between">
         <button
           type="button"
           onClick={() => navigate('/information')}
@@ -145,10 +179,15 @@ export default function CertificateLookupPage() {
         </button>
       </div>
 
-      {/* Hero Mobile Lookup Card */}
-      <div className="rounded-3xl border border-teal-200 bg-gradient-to-r from-[#0f4c5c] via-[#135b6d] to-[#244755] p-6 sm:p-8 text-white shadow-xl">
+      {/* Hero Mobile Lookup Card (Unified Primary Colors) */}
+      <div
+        className="no-print rounded-3xl border border-primary/20 p-6 sm:p-8 text-white shadow-xl"
+        style={{
+          background: 'linear-gradient(95deg, #0b3c49 0%, #0f4c5c 52%, #244755 100%)',
+        }}
+      >
         <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold text-amber-200 backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold text-white backdrop-blur-md">
             <Award size={14} />
             {isHi ? 'सदस्यता स्थिति एवं प्रमाण-पत्र पोर्टल' : 'Membership Status & Certificate Portal'}
           </div>
@@ -159,7 +198,7 @@ export default function CertificateLookupPage() {
               : 'Check Status & Download Certificate'}
           </h1>
 
-          <p className="text-xs sm:text-sm text-teal-100 leading-relaxed">
+          <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
             {isHi
               ? 'अपना पंजीकृत 10 अंकों का मोबाइल नंबर दर्ज करें। यहाँ आप अपने आवेदन की सत्यापन स्थिति (तहसील → जिला → सुपर एडमिन) देख सकते हैं और सत्यापन व ₹500 शुल्क भुगतान पूर्ण होने पर प्रमाण-पत्र डाउनलोड कर सकते हैं।'
               : 'Enter your registered 10-digit mobile number to track your Tehsil → District → Super Admin verification status and download your membership certificate once verified and paid.'}
@@ -170,7 +209,7 @@ export default function CertificateLookupPage() {
               <div className="relative flex-1">
                 <Phone
                   size={17}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-teal-200"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/70"
                 />
                 <input
                   type="tel"
@@ -183,7 +222,7 @@ export default function CertificateLookupPage() {
                       ? '10 अंकों का मोबाइल नंबर दर्ज करें (उदा. 9826011223)'
                       : 'Enter 10-digit mobile number (e.g. 9826011223)'
                   }
-                  className="w-full rounded-2xl border border-white/25 bg-white/10 pl-11 pr-4 py-3.5 text-sm font-bold text-white placeholder:text-teal-200/70 outline-none focus:border-amber-300 focus:bg-white/15"
+                  className="w-full rounded-full border border-white/25 bg-white/15 pl-11 pr-4 py-3.5 text-sm font-bold text-white placeholder:text-white/65 outline-none focus:border-white focus:bg-white/20"
                   autoFocus
                 />
               </div>
@@ -191,7 +230,7 @@ export default function CertificateLookupPage() {
               <button
                 type="submit"
                 disabled={searching}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-400 px-6 py-3.5 text-sm font-black text-slate-950 shadow-lg hover:bg-amber-300 transition disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-parchment px-6 py-3.5 text-sm font-black text-primary shadow-lg hover:bg-white transition disabled:opacity-60"
               >
                 <Search size={17} />
                 {searching
@@ -209,7 +248,7 @@ export default function CertificateLookupPage() {
 
       {/* Multiple matches selector */}
       {searched && matches.length > 1 && !selectedMember && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+        <div className="no-print rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
           <h2 className="text-base font-black text-slate-900">
             {isHi
               ? `${matches.length} पंजीकृत सदस्य मिले — कृपया अपना नाम चुनें:`
@@ -238,7 +277,7 @@ export default function CertificateLookupPage() {
 
       {/* No record found */}
       {searched && matches.length === 0 && (
-        <div className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center space-y-3 shadow-xs">
+        <div className="no-print rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center space-y-3 shadow-xs">
           <h2 className="text-lg font-black text-rose-900">
             {isHi ? 'कोई पंजीकरण नहीं मिला' : 'No Registration Found'}
           </h2>
@@ -270,9 +309,9 @@ export default function CertificateLookupPage() {
 
       {/* Selected Member Result */}
       {selectedMember && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Member Summary + 4-Step Verification Status Card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="no-print rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
@@ -282,10 +321,10 @@ export default function CertificateLookupPage() {
                   <h2 className="text-lg font-black text-slate-900">{selectedMember.name}</h2>
                   <p className="text-xs font-semibold text-slate-500">
                     {selectedMember.fatherName ? `${t.fatherName}: ${selectedMember.fatherName} • ` : ''}
-                    Reg ID: <span className="font-bold text-teal-800">{selectedMember.regId || 'N/A'}</span>
+                    Reg ID: <span className="font-bold text-primary">{selectedMember.regId || 'N/A'}</span>
                   </p>
                   <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
-                    <MapPin size={12} className="text-teal-700" />
+                    <MapPin size={12} className="text-primary" />
                     {[selectedMember.village, selectedMember.tehsil, selectedMember.district]
                       .filter(Boolean)
                       .join(', ') || '-'}
@@ -344,39 +383,60 @@ export default function CertificateLookupPage() {
             </div>
           </div>
 
-          {/* Verified + Paid -> Full Certificate Preview + Download Button */}
+          {/* Verified + Paid -> Full Certificate Preview + Action Toolbar */}
           {isFullyVerified && isPaid && certData ? (
-            <div className="space-y-5">
-              <div className="rounded-3xl border border-slate-200 bg-slate-100 p-3 sm:p-5">
-                <div className="mb-3 flex items-center justify-between px-1">
-                  <p className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    {isHi ? 'प्रमाण-पत्र पूर्वावलोकन' : 'Certificate Preview'}
-                  </p>
-                  <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-500 shadow-2xs">
-                    A4 Landscape
-                  </span>
+            <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+              <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <FileCheck2 size={21} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900">{t.certificateTitle}</h3>
+                    <p className="text-xs text-slate-500">{t.certificateSubtitle}</p>
+                  </div>
                 </div>
 
-                <div className="w-full overflow-x-auto rounded-2xl bg-slate-200/70 p-2 sm:p-4">
-                  <div className="mx-auto w-full min-w-[750px] max-w-[1050px]">
-                    <CertificateCard certificateRef={certRef} data={certData} t={t} />
-                  </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={downloading}
+                    onClick={handleDownload}
+                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-black text-white shadow-md shadow-primary/20 hover:bg-primary-hover transition disabled:opacity-60"
+                  >
+                    <Download size={15} />
+                    <span>{downloading ? t.downloading : isHi ? 'डाउनलोड PDF' : 'Download PDF'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-primary/30 hover:bg-slate-50 transition"
+                  >
+                    <Printer size={15} />
+                    <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-primary/30 hover:bg-slate-50 transition"
+                  >
+                    <Share2 size={15} />
+                    <span>{isHi ? 'साझा करें' : 'Share'}</span>
+                  </button>
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={downloading}
-                onClick={handleDownload}
-                className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-6 py-4 text-base font-black text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition disabled:opacity-60"
-              >
-                <Download size={20} />
-                {downloading ? t.downloading : t.downloadCertificate}
-              </button>
+              <div className="rounded-2xl border border-slate-200 bg-slate-100 p-2 sm:p-4">
+                <ResponsiveCertificateScaler designWidth={900} maxWidth={1050}>
+                  <CertificateCard certificateRef={certRef} data={certData} t={t} />
+                </ResponsiveCertificateScaler>
+              </div>
             </div>
           ) : isRejected ? (
             /* Rejected Notice */
-            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 sm:p-8 text-center space-y-3">
+            <div className="no-print rounded-3xl border border-rose-200 bg-rose-50 p-6 sm:p-8 text-center space-y-3">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-rose-100 text-rose-700">
                 <XCircle size={28} />
               </div>
@@ -392,7 +452,7 @@ export default function CertificateLookupPage() {
             </div>
           ) : !isFullyVerified ? (
             /* Awaiting Tehsil / District / Super Admin Verification */
-            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
+            <div className="no-print rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
                 <Clock size={28} />
               </div>
@@ -435,7 +495,7 @@ export default function CertificateLookupPage() {
             </div>
           ) : isPending ? (
             /* Verified but Payment Pending */
-            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
+            <div className="no-print rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center space-y-4">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
                 <Clock size={28} />
               </div>
@@ -458,7 +518,7 @@ export default function CertificateLookupPage() {
             </div>
           ) : (
             /* Verified but Unpaid */
-            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 sm:p-8 text-center space-y-4">
+            <div className="no-print rounded-3xl border border-rose-200 bg-rose-50 p-6 sm:p-8 text-center space-y-4">
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-rose-100 text-rose-700">
                 <LockKeyhole size={28} />
               </div>

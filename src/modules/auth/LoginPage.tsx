@@ -138,11 +138,16 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-100 grid place-items-center p-4">
       <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-200/80">
-        <header className="bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-800 px-6 py-8 text-white text-center relative">
+        <header
+          className="px-6 py-8 text-white text-center relative"
+          style={{
+            background: 'linear-gradient(95deg, #0b3c49 0%, #0f4c5c 52%, #244755 100%)',
+          }}
+        >
           <button
             type="button"
             onClick={() => navigate('/information')}
-            className="absolute left-4 top-4 inline-flex items-center gap-1 text-xs font-bold text-teal-100 hover:text-white transition bg-white/10 px-2.5 py-1.5 rounded-xl border border-white/20"
+            className="absolute left-4 top-4 inline-flex items-center gap-1 text-xs font-bold text-white/85 hover:text-white transition bg-white/10 px-2.5 py-1.5 rounded-xl border border-white/20"
           >
             <ArrowLeft size={14} />
             {t.backToInfo}
@@ -151,11 +156,11 @@ export const LoginPage: React.FC = () => {
           <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white/15 border border-white/20 backdrop-blur-md shadow-sm">
             <ShieldCheck size={26} />
           </div>
-          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-teal-100 mb-2">
+          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white/90 mb-2">
             {t.securePortalTag}
           </span>
           <h2 className="text-2xl font-black">{t.loginTitle}</h2>
-          <p className="mt-1 text-xs text-teal-100">{t.appTitle}</p>
+          <p className="mt-1 text-xs text-white/80">{t.appTitle}</p>
         </header>
 
         <form onSubmit={handleSubmit} className="px-6 py-6 sm:px-7 space-y-5">
@@ -189,9 +194,9 @@ export const LoginPage: React.FC = () => {
             placeholder:text-slate-400
             outline-none
             transition-all duration-200
-            focus:border-teal-500
+            focus:border-primary
             focus:bg-white
-            focus:ring-4 focus:ring-teal-500/10
+            focus:ring-4 focus:ring-primary/10
           "
                 />
               </div>
@@ -225,9 +230,9 @@ export const LoginPage: React.FC = () => {
             placeholder:text-slate-400
             outline-none
             transition-all duration-200
-            focus:border-teal-500
+            focus:border-primary
             focus:bg-white
-            focus:ring-4 focus:ring-teal-500/10
+            focus:ring-4 focus:ring-primary/10
           "
                 />
 
@@ -258,8 +263,8 @@ export const LoginPage: React.FC = () => {
                   className="
             text-[11px]
             font-semibold
-            text-teal-700
-            hover:text-teal-900
+            text-primary
+            hover:text-primary-hover
             transition-colors
           "
                 >
@@ -277,12 +282,12 @@ export const LoginPage: React.FC = () => {
     w-full h-11
     flex items-center justify-center gap-2
     rounded-xl
-    bg-teal-700
+    bg-primary
     text-[13px] font-bold text-white
-    shadow-md shadow-teal-700/15
+    shadow-md shadow-primary/20
     transition-all duration-200
-    hover:bg-teal-800
-    hover:shadow-lg hover:shadow-teal-700/20
+    hover:bg-primary-hover
+    hover:shadow-lg hover:shadow-primary/25
     active:scale-[0.99]
     disabled:opacity-50
     disabled:cursor-not-allowed

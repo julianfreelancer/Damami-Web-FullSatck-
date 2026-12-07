@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Award, Download, LockKeyhole, X } from 'lucide-react';
 import { CertificateCard, type CertificateData } from './CertificateCard';
+import { ResponsiveCertificateScaler } from './ResponsiveCertificateScaler';
 import { executeCertificateDownload } from '../../utils/certificateDownload';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -83,14 +84,14 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
             </div>
           )}
 
-          <div className="w-full overflow-x-auto rounded-2xl bg-slate-200/70 p-2 sm:p-4">
-            <div className="mx-auto w-full min-w-[750px] max-w-[1000px]">
+          <div className="w-full rounded-2xl bg-slate-200/70 p-2 sm:p-4">
+            <ResponsiveCertificateScaler designWidth={900} maxWidth={1000}>
               <CertificateCard
                 certificateRef={certificateRef}
                 data={certData}
                 t={t}
               />
-            </div>
+            </ResponsiveCertificateScaler>
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-1">
