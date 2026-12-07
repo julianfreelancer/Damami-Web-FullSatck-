@@ -17,7 +17,7 @@ export default function InformationPage() {
   const sections = useMemo(() => constitution, []);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       {/* Centralized Constitution Header */}
       <ConstitutionHeader
         title={t.constitutionTitle}
@@ -25,21 +25,16 @@ export default function InformationPage() {
         badge={t.officialInfo}
       />
 
-       <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden">
-      <img
-        src="/damami-samaj.png"
-        alt="Madhya Pradesh Damami Samaj Constitution 2011"
-        className="
-          h-screen
-          w-auto
-          max-w-full
-          object-contain
-        "
-      />
-    </section>
+      <section className="relative flex w-full items-center justify-center overflow-hidden">
+        <img
+          src="/damami-samaj.png"
+          alt="Madhya Pradesh Damami Samaj Constitution 2011"
+          className="h-auto max-h-[75vh] sm:max-h-[85vh] w-auto max-w-full object-contain"
+        />
+      </section>
 
       {/* Section Divider in Centralized Theme Color */}
-      <div className="my-6 flex items-center gap-3 text-xs font-black uppercase tracking-[.25em] text-primary">
+      <div className="my-4 sm:my-6 flex items-center gap-3 text-xs font-black uppercase tracking-[.25em] text-primary">
         <div className="h-px flex-1 bg-primary/30" />
         <span>{t.constitutionProvisions}</span>
         <div className="h-px flex-1 bg-primary/30" />
@@ -72,11 +67,10 @@ export default function InformationPage() {
             />
 
             <span
-              className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 transition ${
-                accepted
+              className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 transition ${accepted
                   ? 'border-primary bg-primary text-white'
                   : 'border-primary/50 bg-parchment text-transparent'
-              }`}
+                }`}
             >
               <Check size={16} strokeWidth={3} />
             </span>
@@ -90,11 +84,10 @@ export default function InformationPage() {
             <button
               disabled={!accepted}
               onClick={() => navigate('/form')}
-              className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-extrabold transition shadow-md ${
-                accepted
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-extrabold transition shadow-md ${accepted
                   ? 'bg-primary text-white hover:bg-primary-hover'
                   : 'cursor-not-allowed bg-slate-200 text-slate-400'
-              }`}
+                }`}
             >
               {t.proceedToForm}
               <ArrowRight size={18} />
