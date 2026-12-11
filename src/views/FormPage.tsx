@@ -141,7 +141,7 @@ export default function FormPage() {
       sanitizedVal = sanitizeMobile(value);
     } else if (key === 'familyId') {
       sanitizedVal = sanitizeAlphanumeric(value, 30);
-    } else if (key === 'father' || key === 'gotra' || key === 'caste') {
+    } else if (key === 'name' || key === 'father' || key === 'gotra' || key === 'caste') {
       sanitizedVal = sanitizeText(value, 100);
     }
     setForm((prev) => ({
@@ -440,6 +440,7 @@ export default function FormPage() {
 
     const firstMember = members[0];
     const applicantName =
+      form.name.trim() ||
       firstMember?.nameAddressGotra.split(',')[0]?.trim() ||
       'Applicant';
 
@@ -663,6 +664,14 @@ export default function FormPage() {
                     value={form.familyId}
                     onChange={(value) => updateForm('familyId', value)}
                     placeholder="FAM-XXXXX"
+                  />
+
+                  <Field
+                    label={t.applicantNameLabel}
+                    required
+                    value={form.name}
+                    onChange={(value) => updateForm('name', value)}
+                    placeholder={t.applicantNamePlaceholder}
                   />
 
                   <Field
@@ -1234,6 +1243,14 @@ export default function FormPage() {
                           {form.familyId || '—'}
                         </span>
                       </p>
+                      {form.name && (
+                        <p className="text-xs sm:text-sm">
+                          <span className="font-bold">आवेदक का नाम:</span>{' '}
+                          <span className="border-b border-dotted border-slate-600 px-1 font-semibold">
+                            {form.name}
+                          </span>
+                        </p>
+                      )}
                       {form.father && (
                         <p className="text-xs sm:text-sm">
                           <span className="font-bold">पिता का नाम:</span>{' '}

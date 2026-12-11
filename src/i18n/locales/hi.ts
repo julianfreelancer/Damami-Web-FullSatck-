@@ -255,7 +255,9 @@ export const hi: Translations = {
   // Application Form & Members Dynamic Translation Keys
   applicationInfo: 'आवेदन की जानकारी',
   applicationInfoSub: 'परिवार / आवेदन से संबंधित सामान्य जानकारी भरें।',
-  fatherNameLabel: 'आवेदक के पिता का नाम',
+  applicantNameLabel: 'आवेदक का नाम',
+  applicantNamePlaceholder: 'आवेदक का नाम',
+  fatherNameLabel: 'पिता का नाम',
   fatherNamePlaceholder: 'पिता का नाम',
   gotraLabel: 'गोत्र',
   gotraPlaceholder: 'गोत्र',

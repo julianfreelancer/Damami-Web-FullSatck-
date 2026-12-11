@@ -253,7 +253,9 @@ export const en = {
   // Application Form & Members Dynamic Translation Keys
   applicationInfo: 'Application Information',
   applicationInfoSub: 'Fill general family / application details.',
-  fatherNameLabel: "Applicant's Father Name",
+  applicantNameLabel: "Applicant's Name",
+  applicantNamePlaceholder: "Applicant's Name",
+  fatherNameLabel: "Father Name",
   fatherNamePlaceholder: "Father's Name",
   gotraLabel: 'Gotra',
   gotraPlaceholder: 'Gotra',
