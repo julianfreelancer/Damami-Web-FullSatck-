@@ -50,7 +50,14 @@ export const errorHandler: ErrorRequestHandler = (
     error.code === 11000
   ) {
     statusCode = 409;
-    message = "An account with this email already exists";
+    const keyPattern = (error as { keyPattern?: Record<string, unknown> }).keyPattern;
+    const duplicateField = keyPattern ? Object.keys(keyPattern)[0] : undefined;
+    message =
+      duplicateField === "email"
+        ? "An account with this email already exists"
+        : duplicateField
+          ? `A record with this ${duplicateField} already exists`
+          : "Duplicate record already exists";
   }
 
   if (statusCode === 500) {

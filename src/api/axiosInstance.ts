@@ -7,7 +7,7 @@ import Swal from "sweetalert2";
 const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "/api",
 
-  timeout: 10000,
+  timeout: 30000,
 
   withCredentials: true,
 
@@ -22,6 +22,13 @@ let isHandlingUnauthorized = false;
 
 // Prevent multiple network-error popups
 let isShowingNetworkError = false;
+
+// Prevent multiple server-error popups
+let isShowingServerError = false;
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  _retried?: boolean;
+};
 
 /**
  * Request Interceptor
@@ -52,7 +59,21 @@ axiosInstance.interceptors.response.use(
   },
 
   async (error: AxiosError<{ message?: string }>) => {
-    const status:any = error.response?.status;
+    const status = error.response?.status;
+    const originalConfig = error.config as RetryableRequestConfig | undefined;
+
+    // Retry once on transient network/timeout or gateway errors for idempotent GET requests
+    const isTransientGatewayError = status === 502 || status === 503 || status === 504;
+    if (
+      originalConfig &&
+      !originalConfig._retried &&
+      originalConfig.method?.toLowerCase() === "get" &&
+      (!error.response || isTransientGatewayError)
+    ) {
+      originalConfig._retried = true;
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return axiosInstance(originalConfig);
+    }
 
 //---------------- 1. Server unavailable / Network Error-------------------
     
@@ -146,13 +167,19 @@ axiosInstance.interceptors.response.use(
   
      //------------------------6. Server Error----------------------
      
-    if (status >= 500) {
-      await Swal.fire({
-        icon: "error",
-        title: "Server Error",
-        text: error.response.data?.message || "Something went wrong on the server.",
-        confirmButtonText: "OK",
-      });
+    if (status !== undefined && status >= 500) {
+      if (!isShowingServerError) {
+        isShowingServerError = true;
+
+        await Swal.fire({
+          icon: "error",
+          title: "Server Error",
+          text: error.response.data?.message || "Something went wrong on the server.",
+          confirmButtonText: "OK",
+        });
+
+        isShowingServerError = false;
+      }
 
       return Promise.reject(error);
     }
