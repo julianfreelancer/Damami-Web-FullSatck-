@@ -14,7 +14,7 @@ export const canActorVerifyUser = (
   const roleUpper = actorRole.toUpperCase();
   if (roleUpper === 'TEHSIL_ADMIN') return stage === 'TEHSIL_PENDING';
   if (roleUpper === 'DISTRICT_ADMIN') return stage === 'DISTRICT_PENDING';
-  if (roleUpper === 'SUPERADMIN') return stage === 'SUPERADMIN_PENDING';
+  if (roleUpper === 'SUPERADMIN') return stage !== 'VERIFIED' && stage !== 'REJECTED';
   return false;
 };
 

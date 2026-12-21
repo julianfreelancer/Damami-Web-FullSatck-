@@ -64,8 +64,16 @@ export const VerificationTimeline: React.FC<VerificationTimelineProps> = ({ user
       subtitle: user.tehsil ? `${user.tehsil}` : isHi ? 'तहसील स्तर' : 'Tehsil Level',
       icon: <MapPin size={16} />,
       status:
-        user.tehsilVerification?.status ||
-        (stage === 'TEHSIL_PENDING' ? 'PENDING' : 'VERIFIED'),
+        user.tehsilVerification?.status === 'VERIFIED' ||
+        user.tehsilVerification?.status === 'REJECTED'
+          ? user.tehsilVerification.status
+          : stage === 'DISTRICT_PENDING' ||
+              stage === 'SUPERADMIN_PENDING' ||
+              stage === 'VERIFIED'
+            ? 'VERIFIED'
+            : stage === 'TEHSIL_PENDING'
+              ? 'PENDING'
+              : 'WAITING',
       info: user.tehsilVerification,
     },
     {
@@ -77,9 +85,11 @@ export const VerificationTimeline: React.FC<VerificationTimelineProps> = ({ user
         user.districtVerification?.status === 'VERIFIED' ||
         user.districtVerification?.status === 'REJECTED'
           ? user.districtVerification.status
-          : stage === 'DISTRICT_PENDING'
-            ? 'PENDING'
-            : 'WAITING',
+          : stage === 'SUPERADMIN_PENDING' || stage === 'VERIFIED'
+            ? 'VERIFIED'
+            : stage === 'DISTRICT_PENDING'
+              ? 'PENDING'
+              : 'WAITING',
       info: user.districtVerification,
     },
     {
@@ -91,9 +101,11 @@ export const VerificationTimeline: React.FC<VerificationTimelineProps> = ({ user
         user.superAdminVerification?.status === 'VERIFIED' ||
         user.superAdminVerification?.status === 'REJECTED'
           ? user.superAdminVerification.status
-          : stage === 'SUPERADMIN_PENDING'
-            ? 'PENDING'
-            : 'WAITING',
+          : stage === 'VERIFIED'
+            ? 'VERIFIED'
+            : stage === 'SUPERADMIN_PENDING'
+              ? 'PENDING'
+              : 'WAITING',
       info: user.superAdminVerification,
     },
   ];

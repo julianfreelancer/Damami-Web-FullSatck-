@@ -108,16 +108,31 @@ export const verifyMemberApplication = async (
       user.verificationStage = "REJECTED";
       auditAction = "APPLICATION_REJECTED_SUPERADMIN";
     } else {
-      if (previousStage !== "SUPERADMIN_PENDING") {
-        throw new AppError(
-          400,
-          previousStage === "TEHSIL_PENDING"
-            ? "Tehsil Admin and District Admin must verify this application first."
-            : previousStage === "DISTRICT_PENDING"
-              ? "District Admin must verify this application before final Super Admin approval."
-              : "This application is not pending Super Admin verification.",
-        );
+      if (previousStage === "VERIFIED") {
+        throw new AppError(400, "This application is already verified.");
       }
+      if (previousStage === "REJECTED") {
+        throw new AppError(400, "Rejected applications must be reopened before verifying.");
+      }
+
+      // Super Admin can directly verify even if Tehsil/District steps are still pending
+      const directBypassRemarks =
+        cleanRemarks || "Direct verification by Super Admin";
+      if (user.tehsilVerification?.status !== "VERIFIED") {
+        user.tehsilVerification = {
+          status: "VERIFIED",
+          ...stepRecord,
+          remarks: directBypassRemarks,
+        };
+      }
+      if (user.districtVerification?.status !== "VERIFIED") {
+        user.districtVerification = {
+          status: "VERIFIED",
+          ...stepRecord,
+          remarks: directBypassRemarks,
+        };
+      }
+
       user.superAdminVerification = { status: "VERIFIED", ...stepRecord };
       user.verificationStage = "VERIFIED";
       auditAction = "APPLICATION_VERIFIED_SUPERADMIN";
