@@ -44,7 +44,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             onClick={() => onPageChange(p)}
             className={`grid h-8 w-8 place-items-center rounded-lg text-xs font-extrabold transition ${
               p === currentPage
-                ? 'bg-teal-700 text-white shadow-xs'
+                ? 'bg-primary text-white shadow-xs'
                 : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >

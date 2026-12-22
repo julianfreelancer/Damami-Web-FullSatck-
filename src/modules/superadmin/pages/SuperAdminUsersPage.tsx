@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, Edit3, Trash2, Filter, RotateCcw, CheckCircle2, Download, XCircle } from 'lucide-react';
+import { Eye, Edit3, Trash2, Filter, RotateCcw, CheckCircle2, Download, XCircle, Home, MapPin, ListFilter, ShieldCheck, ChevronsUpDown } from 'lucide-react';
 import { useNavigate } from '@/lib/router';
 import { superAdminApi } from '../../../api/superAdmin.api';
 import type { UserRecord } from '../../../types/user.types';
@@ -245,126 +245,135 @@ export const SuperAdminUsersPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-black text-slate-900">{t.users}</h2>
-          <p className="text-xs text-slate-500">{t.superAdminUsersSubtitle}</p>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-lg font-black text-slate-900 shrink-0">{t.users}</h2>
+          <Home size={14} className="text-slate-400 shrink-0 hidden sm:inline" />
+          <span className="text-slate-300 hidden sm:inline">/</span>
+          <span className="text-xs text-slate-500 truncate hidden sm:inline">{t.superAdminUsersSubtitle}</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-extrabold text-slate-700 shadow-xs hover:bg-slate-50 transition"
-          >
-            <Download size={16} className="text-teal-700" />
-            {t.exportCsv}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleExportCSV}
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+        >
+          <Download size={14} className="text-teal-700" />
+          {t.exportCsv}
+        </button>
       </div>
 
-      {/* Filter Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="flex-1 w-full">
+      {/* Filter Card */}
+      <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/80 via-white to-cyan-50/40 p-3 shadow-xs">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
             <SearchBar value={search} onChange={(val) => { setSearch(val); setCurrentPage(1); }} placeholder={t.searchPlaceholder} />
-          </div>
-          <div className="w-full sm:w-auto flex flex-wrap gap-2">
-            <FilterDropdown
-              value={stageFilter}
-              onChange={(val) => { setStageFilter(val); setCurrentPage(1); }}
-              options={[
-                { label: t.allVerificationStages, value: 'all' },
-                { label: t.superAdminPending, value: 'SUPERADMIN_PENDING' },
-                { label: t.districtPending, value: 'DISTRICT_PENDING' },
-                { label: t.tehsilPending, value: 'TEHSIL_PENDING' },
-                { label: t.stageVerified, value: 'VERIFIED' },
-                { label: t.stageRejected, value: 'REJECTED' },
-              ]}
-            />
-            <FilterDropdown
-              value={statusFilter}
-              onChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}
-              options={[
-                { label: t.allStatuses, value: 'all' },
-                { label: t.paid, value: 'paid' },
-                { label: t.verificationPending, value: 'pending' },
-                { label: t.unpaid, value: 'unpaid' },
-              ]}
-            />
-          </div>
-        </div>
 
-        {/* Cascading District -> Tehsil -> Village Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-          {/* District Dropdown */}
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 mb-1 flex items-center gap-1">
-              <Filter size={12} />
-              {t.cityDistrict}
-            </label>
-            <select
-              value={districtFilter}
-              onChange={(e) => handleDistrictChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
-            >
-              <option value="">{t.allDistricts}</option>
-              {districts.map((d) => (
-                <option key={d.id} value={d.name}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+            <div className="relative flex items-center">
+              <MapPin size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <select
+                value={districtFilter}
+                onChange={(e) => handleDistrictChange(e.target.value)}
+                aria-label={t.cityDistrict}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 cursor-pointer"
+              >
+                <option value="">{t.allDistricts}</option>
+                {districts.map((d) => (
+                  <option key={d.id} value={d.name}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex items-center">
+              <ListFilter size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <select
+                value={tehsilFilter}
+                disabled={!districtFilter}
+                onChange={(e) => handleTehsilChange(e.target.value)}
+                aria-label={t.tehsilLabel}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <option value="">{t.allTehsils}</option>
+                {tehsils.map((teh) => (
+                  <option key={teh.id} value={teh.name}>
+                    {teh.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex items-center">
+              <MapPin size={14} className="pointer-events-none absolute left-3 text-slate-400" />
+              <select
+                value={villageFilter}
+                disabled={!tehsilFilter}
+                onChange={(e) => handleVillageChange(e.target.value)}
+                aria-label={t.villageLabel}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <option value="">{t.allVillages}</option>
+                {villages.map((v) => (
+                  <option key={v.id} value={v.name}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex items-center">
+              <ShieldCheck size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <select
+                value={stageFilter}
+                onChange={(e) => { setStageFilter(e.target.value); setCurrentPage(1); }}
+                aria-label={t.verificationStatus}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 cursor-pointer"
+              >
+                {[
+                  { label: t.allVerificationStages, value: 'all' },
+                  { label: t.superAdminPending, value: 'SUPERADMIN_PENDING' },
+                  { label: t.districtPending, value: 'DISTRICT_PENDING' },
+                  { label: t.tehsilPending, value: 'TEHSIL_PENDING' },
+                  { label: t.stageVerified, value: 'VERIFIED' },
+                  { label: t.stageRejected, value: 'REJECTED' },
+                ].map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex items-center">
+              <Filter size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <select
+                value={statusFilter}
+                onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                aria-label={t.paymentStatus}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 cursor-pointer"
+              >
+                {[
+                  { label: t.allStatuses, value: 'all' },
+                  { label: t.paid, value: 'paid' },
+                  { label: t.verificationPending, value: 'pending' },
+                  { label: t.unpaid, value: 'unpaid' },
+                ].map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Tehsil Dropdown */}
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 mb-1">
-              {t.tehsilLabel}
-            </label>
-            <select
-              value={tehsilFilter}
-              disabled={!districtFilter}
-              onChange={(e) => handleTehsilChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <option value="">{t.allTehsils}</option>
-              {tehsils.map((teh) => (
-                <option key={teh.id} value={teh.name}>
-                  {teh.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Village Dropdown */}
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 mb-1">
-              {t.villageLabel}
-            </label>
-            <select
-              value={villageFilter}
-              disabled={!tehsilFilter}
-              onChange={(e) => handleVillageChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <option value="">{t.allVillages}</option>
-              {villages.map((v) => (
-                <option key={v.id} value={v.name}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Reset Filters */}
-          <div className="flex items-end">
+          <div className="flex lg:flex-col justify-end gap-2 lg:w-36 shrink-0">
             <button
               type="button"
               onClick={handleResetFilters}
               disabled={!hasActiveFilters}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 py-2 px-3 text-xs font-bold text-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 py-2 px-3 text-xs font-bold text-slate-700 shadow-2xs transition disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <RotateCcw size={13} />
               {t.resetFilters}
@@ -383,13 +392,21 @@ export const SuperAdminUsersPage: React.FC = () => {
             <table className={TABLE_CLASS}>
               <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className={TH_CLASS}>{t.regId}</th>
+                  <th className={TH_CLASS}>
+                    <span className="inline-flex items-center gap-1">{t.regId} <ChevronsUpDown size={11} className="opacity-70" /></span>
+                  </th>
                   <th className={TH_CLASS}>{t.name}</th>
                   <th className={TH_CLASS}>{t.fatherName}</th>
-                  <th className={TH_CLASS}>{t.cityDistrict}</th>
+                  <th className={TH_CLASS}>
+                    <span className="inline-flex items-center gap-1">{t.cityDistrict} <ChevronsUpDown size={11} className="opacity-70" /></span>
+                  </th>
                   <th className={TH_CLASS}>{t.tehsilLabel}</th>
-                  <th className={TH_CLASS}>{t.verificationStatus}</th>
-                  <th className={TH_CLASS}>{t.paymentStatus}</th>
+                  <th className={TH_CLASS}>
+                    <span className="inline-flex items-center gap-1">{t.verificationStatus} <ChevronsUpDown size={11} className="opacity-70" /></span>
+                  </th>
+                  <th className={TH_CLASS}>
+                    <span className="inline-flex items-center gap-1">{t.paymentStatus} <ChevronsUpDown size={11} className="opacity-70" /></span>
+                  </th>
                   <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
                 </tr>
               </thead>
@@ -405,7 +422,7 @@ export const SuperAdminUsersPage: React.FC = () => {
                     <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{u.district || '-'}</td>
                     <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{u.tehsil || '-'}</td>
                     <td className={`${TD_CLASS} whitespace-nowrap`}>
-                      <div className="flex flex-col items-start gap-1">
+                      <div className="flex items-center gap-1.5">
                         <VerificationStageBadge stage={u.verificationStage} />
                         {allowVerify && (
                           <button
@@ -428,7 +445,7 @@ export const SuperAdminUsersPage: React.FC = () => {
                       </div>
                     </td>
                     <td className={`${TD_CLASS} whitespace-nowrap`}>
-                      <div className="flex flex-col gap-1 items-start">
+                      <div className="flex items-center gap-1.5">
                         <StatusPill
                           tone={
                             u.paymentStatus === 'paid'
@@ -449,26 +466,26 @@ export const SuperAdminUsersPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleVerifyPayment(u)}
-                            className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2 py-0.5 rounded-md transition shadow-2xs mt-0.5"
+                            className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-1.5 py-0.5 rounded-md transition"
                             title={t.verifyPayment}
                           >
-                            <CheckCircle2 size={12} />
-                            {t.verifyPayment}
+                            <CheckCircle2 size={11} />
+                            {t.verifyAction}
                           </button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => handleMarkUnpaid(u)}
-                            className="text-[10px] font-semibold text-slate-400 hover:text-rose-600 transition whitespace-nowrap"
+                            className="text-[10px] font-medium text-slate-400 hover:text-rose-600 transition whitespace-nowrap"
                             title={t.unpaid}
                           >
-                            {t.unpaid}
+                            ×
                           </button>
                         )}
                       </div>
                     </td>
                     <td className={ACTIONS_TD_CLASS}>
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex items-center gap-1">
                         {allowReject && (
                           <button
                             type="button"
@@ -482,33 +499,33 @@ export const SuperAdminUsersPage: React.FC = () => {
                               })
                             }
                             title={t.rejectAction}
-                            className="grid h-8 w-8 place-items-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100"
+                            className="grid h-7 w-7 place-items-center rounded-full border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 transition"
                           >
-                            <XCircle size={15} />
+                            <XCircle size={14} />
                           </button>
                         )}
                         <button
                           onClick={() => navigate(`/superadmin/users/${u.id}`)}
                           title={t.viewDetails}
-                          className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-teal-700 hover:bg-teal-50"
+                          className="grid h-7 w-7 place-items-center rounded-full border border-teal-200 bg-teal-50/50 text-teal-700 hover:bg-teal-100 transition"
                         >
-                          <Eye size={15} />
+                          <Eye size={14} />
                         </button>
 
                         <button
                           onClick={() => navigate(`/superadmin/users/${u.id}?edit=true`)}
                           title={t.edit}
-                          className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-sky-600 hover:bg-sky-50 hover:border-sky-200"
+                          className="grid h-7 w-7 place-items-center rounded-full border border-sky-200 bg-sky-50/50 text-sky-600 hover:bg-sky-100 transition"
                         >
-                          <Edit3 size={15} />
+                          <Edit3 size={14} />
                         </button>
 
                         <button
                           onClick={() => handleDeleteUser(u)}
                           title={t.delete}
-                          className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200"
+                          className="grid h-7 w-7 place-items-center rounded-full border border-rose-200 bg-rose-50/50 text-rose-600 hover:bg-rose-100 transition"
                         >
-                          <Trash2 size={15} />
+                          <Trash2 size={14} />
                         </button>
                       </div>
                     </td>
