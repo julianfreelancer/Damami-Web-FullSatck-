@@ -265,7 +265,7 @@ export const SuperAdminUsersPage: React.FC = () => {
       </div>
 
       {/* Filter Card */}
-      <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/80 via-white to-cyan-50/40 p-3 shadow-xs">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
             <SearchBar value={search} onChange={(val) => { setSearch(val); setCurrentPage(1); }} placeholder={t.searchPlaceholder} />

@@ -67,12 +67,12 @@ const DetailItem = ({
   value?: React.ReactNode;
 }) => {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 transition hover:bg-slate-50">
-      <div className="mb-1.5 flex items-center gap-2 text-xs font-bold text-slate-500">
-        {Icon && <Icon size={14} className="text-teal-700" />}
-        <span>{label}</span>
+    <div className="min-w-0 py-1">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        {Icon && <Icon size={12} className="text-primary shrink-0" />}
+        <span className="truncate">{label}</span>
       </div>
-      <div className="break-words text-sm font-extrabold text-slate-900">
+      <div className="break-words text-xs font-bold text-slate-900 mt-0.5">
         {value || '-'}
       </div>
     </div>
@@ -97,19 +97,19 @@ const SectionHeader = ({
   action?: React.ReactNode;
 }) => {
   return (
-    <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-teal-700/10 text-teal-700">
-          <Icon size={20} />
+    <div className="mb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
+      <div className="flex items-center gap-2.5">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+          <Icon size={17} />
         </div>
         <div>
-          <h2 className="text-base font-extrabold text-slate-900">{title}</h2>
-          {description && <p className="mt-0.5 text-xs font-semibold text-slate-500">{description}</p>}
+          <h2 className="text-sm font-extrabold text-slate-900">{title}</h2>
+          {description && <p className="text-[11px] font-medium text-slate-500">{description}</p>}
         </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {typeof count === 'number' && (
-          <span className="rounded-full bg-teal-100/70 px-3.5 py-1 text-xs font-extrabold text-teal-900">
+          <span className="rounded-full bg-teal-100/80 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-900">
             {count} {count === 1 ? 'Member' : 'Members'}
           </span>
         )}
@@ -580,89 +580,52 @@ export const UserDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="max-w-7xl mx-auto space-y-4 pb-12">
       {/* Header Bar */}
-      <div className="space-y-4 border-b border-slate-200 pb-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              onClick={() => navigate(-1)}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 shadow-xs"
-              title="Go Back"
-            >
-              <ArrowLeft size={20} />
-            </button>
+      <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
+        <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+          <button
+            onClick={() => navigate(-1)}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 shadow-2xs"
+            title="Go Back"
+          >
+            <ArrowLeft size={16} />
+          </button>
 
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-teal-800 whitespace-nowrap">
-                  {role === 'SUPERADMIN'
-                    ? 'Super Admin Portal'
-                    : role === 'TEHSIL_ADMIN'
-                      ? 'Tehsil Admin Portal'
-                      : role === 'DISTRICT_ADMIN'
-                        ? 'District Admin Portal'
-                        : 'Admin Portal'}
-                </span>
-                <span className="text-slate-300">•</span>
-                <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
-                  User Management
-                </span>
-              </div>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-                {isEditing ? 'Update User Details' : 'User Profile Details'}
-              </h1>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[10px] whitespace-nowrap">
+              <span className="font-bold uppercase tracking-wider text-primary">
+                {role === 'SUPERADMIN'
+                  ? 'Super Admin Portal'
+                  : role === 'TEHSIL_ADMIN'
+                    ? 'Tehsil Admin Portal'
+                    : role === 'DISTRICT_ADMIN'
+                      ? 'District Admin Portal'
+                      : 'Admin Portal'}
+              </span>
+              <span className="text-slate-300">/</span>
+              <span className="font-medium text-slate-500">
+                User Management
+              </span>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <VerificationStageBadge stage={user.verificationStage} />
-            <StatusBadge type={isActive ? 'success' : 'default'}>
-              Status: {isEditing ? formData.status : user.status}
-            </StatusBadge>
-            <StatusBadge type={isPaid ? 'success' : 'warning'}>
-              Payment: {isEditing ? formData.paymentStatus : user.paymentStatus}
-            </StatusBadge>
+            <h1 className="text-lg font-black text-slate-900 tracking-tight leading-tight whitespace-nowrap">
+              {isEditing ? 'Update User Details' : 'User Profile Details'}
+            </h1>
           </div>
         </div>
 
         {/* Action Toolbar */}
-        <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
-          {/* Certificate Preview & Download Actions */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {/* Certificate Preview Action */}
           {!isEditing && (
-            <>
-              <button
-                type="button"
-                onClick={() => setIsCertModalOpen(true)}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 shadow-2xs transition hover:bg-slate-50"
-              >
-                <Eye size={15} className="text-teal-700" />
-                Preview Certificate
-              </button>
-
-              <button
-                type="button"
-                disabled={downloadingCert}
-                onClick={handleDirectCertificateDownload}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-extrabold transition disabled:opacity-60 ${
-                  isPaid
-                    ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700'
-                    : 'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                }`}
-                title={
-                  isPaid
-                    ? 'Download Membership Certificate PDF'
-                    : 'Certificate download unlocks after payment is Paid'
-                }
-              >
-                {isPaid ? <Download size={15} /> : <LockKeyhole size={15} />}
-                {downloadingCert
-                  ? t.downloading
-                  : isPaid
-                    ? 'Download Certificate'
-                    : 'Certificate Locked'}
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => setIsCertModalOpen(true)}
+              className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+            >
+              <Eye size={13} className="text-primary" />
+              Preview Certificate
+            </button>
           )}
 
           {/* Super Admin Promotion Action Button */}
@@ -671,13 +634,13 @@ export const UserDetailsPage: React.FC = () => {
               type="button"
               disabled={isPromoting}
               onClick={handleToggleAdminRole}
-              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm transition disabled:opacity-50 ${
+              className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[11px] font-bold shadow-2xs transition disabled:opacity-50 ${
                 userRole === 'ADMIN'
-                  ? 'bg-rose-700 hover:bg-rose-800 text-white shadow-rose-700/20'
-                  : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20'
+                  ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                  : 'border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
               }`}
             >
-              <ShieldCheck size={15} />
+              <ShieldCheck size={13} />
               {isPromoting
                 ? 'Processing...'
                 : userRole === 'ADMIN'
@@ -691,23 +654,23 @@ export const UserDetailsPage: React.FC = () => {
             canUpdate ? (
               <button
                 onClick={handleStartEdit}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-teal-700 px-4 py-2 text-xs font-extrabold text-white shadow-sm shadow-teal-700/20 transition hover:bg-teal-800"
+                className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-[11px] font-bold text-white shadow-2xs transition hover:bg-teal-800"
               >
-                <Edit3 size={15} />
+                <Edit3 size={13} />
                 Edit / Update User
               </button>
             ) : (
-              <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800">
-                <ShieldAlert size={15} />
+              <div className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 text-[11px] font-bold text-amber-800">
+                <ShieldAlert size={13} />
                 <span>Read Only (Update Permission Required)</span>
               </div>
             )
           ) : (
             <button
               onClick={handleCancelEdit}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100"
+              className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
             >
-              <X size={15} />
+              <X size={13} />
               Cancel Edit
             </button>
           )}
@@ -715,43 +678,53 @@ export const UserDetailsPage: React.FC = () => {
       </div>
 
       {/* Main Content Area */}
-      <form onSubmit={handleSaveUser} className="space-y-6">
+      <form onSubmit={handleSaveUser} className="space-y-4">
         {/* Profile Card Banner */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-800 p-6 text-white">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="flex items-center gap-5">
-                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white/10 text-3xl font-black text-amber-300 backdrop-blur-xs border border-white/20 shadow-inner">
-                  {(isEditing ? formData.name : user.name)?.charAt(0)?.toUpperCase() || 'U'}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+          <div className="bg-primary px-5 py-4 text-white">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="relative shrink-0">
+                  <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-xl font-black text-primary ring-2 ring-white/25 shadow-sm">
+                    {(isEditing ? formData.name : user.name)?.charAt(0)?.toUpperCase() || 'U'}
+                  </div>
+                  <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-primary">
+                    <CheckCircle2 size={11} />
+                  </span>
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black">{isEditing ? formData.name : user.name}</h2>
-                  <p className="text-sm text-teal-200 font-medium mt-0.5">
-                    Father: {isEditing ? formData.fatherName : user.fatherName}
+                  <h2 className="text-lg font-black tracking-tight">{isEditing ? formData.name : user.name}</h2>
+                  <p className="text-xs text-teal-100 font-medium">
+                    Father: {isEditing ? formData.fatherName : user.fatherName || '-'}
                   </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-teal-100 font-semibold">
-                    <span className="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
-                      <Hash size={14} /> {user.regId}
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-teal-50 font-medium">
+                    <span className="inline-flex items-center gap-1">
+                      <Hash size={12} className="text-teal-200" /> {user.regId}
                     </span>
-                    <span className="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
-                      <Calendar size={14} /> Registered: {user.registrationDate}
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar size={12} className="text-teal-200" /> Registered: {user.registrationDate}
                     </span>
+                    {(user.district || user.tehsil) && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin size={12} className="text-teal-200" /> {[user.tehsil, user.district].filter(Boolean).join(', ')}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:min-w-[340px]">
-                <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-xs border border-white/10">
-                  <p className="text-xs text-teal-200 font-medium">Family Members</p>
-                  <p className="mt-1 text-xl font-black">{familyMembers.length}</p>
+              <div className="grid grid-cols-3 divide-x divide-white/15 rounded-xl bg-white/10 border border-white/15 lg:min-w-[330px]">
+                <div className="px-3 py-2 text-center">
+                  <p className="text-[10px] text-teal-100 font-medium">Family Members</p>
+                  <p className="text-base font-black mt-0.5">{familyMembers.length}</p>
                 </div>
-                <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-xs border border-white/10">
-                  <p className="text-xs text-teal-200 font-medium">Registration Fee</p>
-                  <p className="mt-1 text-xl font-black">₹{isEditing ? formData.feeAmount : user.feeAmount}</p>
+                <div className="px-3 py-2 text-center">
+                  <p className="text-[10px] text-teal-100 font-medium">Registration Fee</p>
+                  <p className="text-base font-black mt-0.5">₹{isEditing ? formData.feeAmount : user.feeAmount}</p>
                 </div>
-                <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-xs border border-white/10">
-                  <p className="text-xs text-teal-200 font-medium">Certificate</p>
-                  <p className="mt-1 text-sm font-black">
+                <div className="px-3 py-2 text-center">
+                  <p className="text-[10px] text-teal-100 font-medium">Certificate</p>
+                  <p className="text-xs font-bold mt-1 leading-tight">
                     {(isEditing ? formData.certificateDownloaded : user.certificateDownloaded)
                       ? `Downloaded${user.certificateDownloadCount ? ` (${user.certificateDownloadCount}x)` : ''}`
                       : 'Not Downloaded'}
@@ -760,10 +733,23 @@ export const UserDetailsPage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 border-t border-slate-200/80 px-5 py-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <VerificationStageBadge stage={user.verificationStage} />
+              <StatusBadge type={isActive ? 'success' : 'default'}>
+                Status: {isEditing ? formData.status : user.status}
+              </StatusBadge>
+              <StatusBadge type={isPaid ? 'success' : 'warning'}>
+                Payment: {isEditing ? formData.paymentStatus : user.paymentStatus}
+              </StatusBadge>
+            </div>
+            <span className="text-[11px] font-mono text-slate-400 hidden sm:inline">ID: {user.id}</span>
+          </div>
         </div>
 
         {/* 0. MULTI-TIER VERIFICATION PIPELINE */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <SectionHeader
             icon={ShieldCheck}
             title={isHi ? 'आवेदन सत्यापन स्थिति (तहसील → जिला → सुपर एडमिन)' : 'Verification Pipeline (Tehsil → District → Super Admin)'}
@@ -833,225 +819,176 @@ export const UserDetailsPage: React.FC = () => {
           <VerificationTimeline user={user} />
         </section>
 
-        {/* 1. BASIC INFORMATION */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <SectionHeader
-            icon={User}
-            title="Basic Information"
-            description="Personal identification details of the registered user"
-          />
+        {/* UNIFIED USER DETAILS CARD */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs divide-y divide-slate-200/80">
+          {/* 1. BASIC INFORMATION */}
+          <section className="p-4 sm:p-5">
+            <h3 className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
+              <User size={14} />
+              Basic Information
+            </h3>
 
-          {!isEditing ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <DetailItem icon={User} label="Full Name" value={user.name} />
-              <DetailItem icon={User} label="Father's Name" value={user.fatherName} />
-              <DetailItem label="Caste" value={user.caste} />
-              <DetailItem label="Gotra" value={user.gotra} />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name || ''}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
+            {!isEditing ? (
+              <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
+                <DetailItem icon={User} label="Full Name" value={user.name} />
+                <DetailItem icon={User} label="Father's Name" value={user.fatherName} />
+                <DetailItem label="Caste" value={user.caste} />
+                <DetailItem label="Gotra" value={user.gotra} />
+                <DetailItem
+                  icon={Phone}
+                  label="Mobile Number"
+                  value={user.mobile || familyMembers.find((m) => m.mobile)?.mobile}
                 />
+                <DetailItem icon={Mail} label="Email Address" value={user.email} />
               </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Father's Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.fatherName || ''}
-                  onChange={(e) => setFormData({ ...formData, fatherName: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Caste</label>
-                <input
-                  type="text"
-                  value={formData.caste || ''}
-                  onChange={(e) => setFormData({ ...formData, caste: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Gotra</label>
-                <input
-                  type="text"
-                  value={formData.gotra || ''}
-                  onChange={(e) => setFormData({ ...formData, gotra: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* 2. CONTACT INFORMATION */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <SectionHeader
-            icon={Phone}
-            title="Contact Information"
-            description="Mobile number and email address"
-          />
-
-          {!isEditing ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <DetailItem
-                icon={Phone}
-                label="Mobile Number"
-                value={user.mobile || familyMembers.find((m) => m.mobile)?.mobile}
-              />
-              <DetailItem icon={Mail} label="Email Address" value={user.email} />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  required
-                  placeholder="10 अंकों का मोबाइल नंबर"
-                  value={formData.mobile || ''}
-                  onChange={(e) => setFormData({ ...formData, mobile: sanitizeMobile(e.target.value) })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-                <input
-                  type="email"
-                  placeholder="name@example.com"
-                  value={formData.email || ''}
-                  onChange={(e) => setFormData({ ...formData, email: sanitizeEmail(e.target.value) })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* 3. ADDRESS INFORMATION */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <SectionHeader
-            icon={MapPin}
-            title="Address Information"
-            description="Residential Location & Regional details"
-          />
-
-          {!isEditing ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <DetailItem label="Village" value={user.village} />
-              <DetailItem label="Tehsil" value={user.tehsil} />
-              <DetailItem label="District" value={user.district} />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Village</label>
-                <input
-                  type="text"
-                  value={formData.village || ''}
-                  onChange={(e) => setFormData({ ...formData, village: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Tehsil</label>
-                <input
-                  type="text"
-                  value={formData.tehsil || ''}
-                  onChange={(e) => setFormData({ ...formData, tehsil: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">District</label>
-                <input
-                  type="text"
-                  value={formData.district || ''}
-                  onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
-                />
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* 4. REGISTRATION & PAYMENT DETAILS */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <SectionHeader
-            icon={CreditCard}
-            title="Registration & Payment Details"
-            description="System registration metadata, status and fee tracking"
-            action={
-              !isEditing && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsCertModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100 transition"
-                  >
-                    <Award size={15} className="text-teal-700" />
-                    Preview Certificate
-                  </button>
-                  <button
-                    type="button"
-                    disabled={downloadingCert}
-                    onClick={handleDirectCertificateDownload}
-                    className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-extrabold transition disabled:opacity-60 ${
-                      isPaid
-                        ? 'bg-teal-700 text-white shadow-xs hover:bg-teal-800'
-                        : 'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                    }`}
-                  >
-                    {isPaid ? <Download size={15} /> : <LockKeyhole size={15} />}
-                    {downloadingCert
-                      ? t.downloading
-                      : isPaid
-                        ? 'Download PDF'
-                        : 'Locked (Unpaid)'}
-                  </button>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.name || ''}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
                 </div>
-              )
-            }
-          />
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Father's Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.fatherName || ''}
+                    onChange={(e) => setFormData({ ...formData, fatherName: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Caste</label>
+                  <input
+                    type="text"
+                    value={formData.caste || ''}
+                    onChange={(e) => setFormData({ ...formData, caste: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Gotra</label>
+                  <input
+                    type="text"
+                    value={formData.gotra || ''}
+                    onChange={(e) => setFormData({ ...formData, gotra: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    required
+                    placeholder="10 अंकों का मोबाइल नंबर"
+                    value={formData.mobile || ''}
+                    onChange={(e) => setFormData({ ...formData, mobile: sanitizeMobile(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="name@example.com"
+                    value={formData.email || ''}
+                    onChange={(e) => setFormData({ ...formData, email: sanitizeEmail(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
 
-          {!isEditing ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <DetailItem icon={Hash} label="Registration ID" value={user.regId} />
-              <DetailItem icon={Calendar} label="Registration Date" value={user.registrationDate} />
-              <DetailItem label="Family ID" value={user.familyId} />
-              <DetailItem label="User System ID" value={user.id} />
-              <DetailItem icon={IndianRupee} label="Fee Amount" value={`₹${user.feeAmount}`} />
-              <DetailItem
-                icon={CreditCard}
-                label="Payment Status"
-                value={
-                  <span className={user.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'}>
-                    {user.paymentStatus === 'paid' ? 'Paid (भुगतान पूरा)' : 'Unpaid (बकाया)'}
-                  </span>
-                }
-              />
-              <DetailItem
-                icon={CheckCircle2}
-                label="Account Status"
-                value={<span className="capitalize">{user.status}</span>}
-              />
-              <DetailItem
-                label="Certificate Status"
-                value={user.certificateDownloaded ? 'Downloaded (डाउनलोड हुआ)' : 'Not Downloaded (लंबित)'}
-              />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* 2. ADDRESS INFORMATION */}
+          <section className="p-4 sm:p-5 bg-slate-50/30">
+            <h3 className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
+              <MapPin size={14} />
+              Address Information
+            </h3>
+
+            {!isEditing ? (
+              <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
+                <DetailItem label="Village" value={user.village} />
+                <DetailItem label="Tehsil" value={user.tehsil} />
+                <DetailItem label="District" value={user.district} />
+                <DetailItem label="Family ID" value={user.familyId} />
+                <DetailItem icon={Hash} label="Registration ID" value={user.regId} />
+                <DetailItem icon={Calendar} label="Registration Date" value={user.registrationDate} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Village</label>
+                  <input
+                    type="text"
+                    value={formData.village || ''}
+                    onChange={(e) => setFormData({ ...formData, village: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Tehsil</label>
+                  <input
+                    type="text"
+                    value={formData.tehsil || ''}
+                    onChange={(e) => setFormData({ ...formData, tehsil: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">District</label>
+                  <input
+                    type="text"
+                    value={formData.district || ''}
+                    onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 3. REGISTRATION & PAYMENT DETAILS */}
+          <section className="p-4 sm:p-5">
+            <h3 className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
+              <CreditCard size={14} />
+              Registration & Payment Details
+            </h3>
+
+            {!isEditing ? (
+              <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+                <DetailItem icon={IndianRupee} label="Fee Amount" value={`₹${user.feeAmount}`} />
+                <DetailItem
+                  icon={CreditCard}
+                  label="Payment Status"
+                  value={
+                    <span className={user.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'}>
+                      {user.paymentStatus === 'paid' ? 'Paid (भुगतान पूरा)' : 'Unpaid (बकाया)'}
+                    </span>
+                  }
+                />
+                <DetailItem
+                  icon={CheckCircle2}
+                  label="Account Status"
+                  value={<span className="capitalize">{user.status}</span>}
+                />
+                <DetailItem
+                  label="Certificate Status"
+                  value={user.certificateDownloaded ? 'Downloaded (डाउनलोड हुआ)' : 'Not Downloaded (लंबित)'}
+                />
+                <DetailItem label="User System ID" value={<span className="font-mono text-[11px]">{user.id}</span>} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Registration ID</label>
                 <input
@@ -1120,25 +1057,38 @@ export const UserDetailsPage: React.FC = () => {
         </section>
 
         {/* 5. FAMILY MEMBERS SECTION */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <SectionHeader
-            icon={Users}
-            title="Family Members"
-            description="Complete listing of all registered family members and dependents"
-            count={familyMembers.length}
-            action={
-              canUpdate && (
-                <button
-                  type="button"
-                  onClick={handleOpenAddMember}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-teal-800 transition"
-                >
-                  <Plus size={16} />
-                  Add Family Member
-                </button>
-              )
-            }
-          />
+        </div>
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-primary px-5 py-3.5 text-white">
+            <div className="flex items-center gap-3">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 text-white">
+                <Users size={18} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-extrabold">Family Members</h2>
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold">
+                    {familyMembers.length} {familyMembers.length === 1 ? 'Member' : 'Members'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-teal-100">
+                  Complete listing of all registered family members and dependents
+                </p>
+              </div>
+            </div>
+            {canUpdate && (
+              <button
+                type="button"
+                onClick={handleOpenAddMember}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white text-primary px-4 py-1.5 text-xs font-extrabold shadow-xs hover:bg-teal-50 transition"
+              >
+                <Plus size={14} />
+                Add Family Member
+              </button>
+            )}
+          </div>
+
+          <div className="p-4">
 
           {/* FAMILY MEMBER EDITOR FORM (WHEN ADDING OR EDITING A MEMBER) */}
           {canUpdate && editingMemberIndex !== null && (
@@ -1360,106 +1310,122 @@ export const UserDetailsPage: React.FC = () => {
 
           {/* DISPLAYING MEMBERS LIST */}
           {familyMembers.length > 0 ? (
-            <div className="space-y-6">
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white">
               {familyMembers.map((member, index) => (
                 <article
                   key={member.id || index}
-                  className="overflow-hidden rounded-3xl border border-slate-200 bg-white transition hover:border-slate-300 shadow-xs"
+                  className="p-3.5 transition hover:bg-teal-50/25"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-5 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <div className="grid h-9 w-9 place-items-center rounded-xl bg-teal-700 text-xs font-black text-white">
-                        {index + 1}
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative shrink-0">
+                        {member.photo ? (
+                          <img
+                            src={member.photo}
+                            alt={member.nameAddressGotra}
+                            className="h-12 w-12 rounded-full border-2 border-teal-100 object-cover shadow-2xs"
+                          />
+                        ) : (
+                          <div className="grid h-12 w-12 place-items-center rounded-full border-2 border-teal-100 bg-teal-50 text-teal-700">
+                            <User size={22} />
+                          </div>
+                        )}
+                        <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-[10px] font-black text-white ring-2 ring-white">
+                          {index + 1}
+                        </span>
                       </div>
-                      <div>
-                        <h3 className="text-sm font-extrabold text-slate-900">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-extrabold text-slate-900 truncate">
                           {member.nameAddressGotra ? member.nameAddressGotra.split(',')[0] : `Family Member ${index + 1}`}
                         </h3>
-                        <p className="text-xs text-slate-500 font-semibold">Member ID: {member.id}</p>
+                        <p className="text-[11px] font-semibold text-slate-500">
+                          {member.relationToHead || 'Member'} • ID: {member.id}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 lg:max-w-2xl">
+                      <div className="flex items-center gap-2 text-xs">
+                        <User size={13} className="text-teal-700 shrink-0" />
+                        <div>
+                          <p className="text-[10px] text-slate-400 font-semibold">Age / Gender</p>
+                          <p className="font-bold text-slate-800">{member.age ? `${member.age} Yrs` : '-'} • {member.gender || '-'}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <GraduationCap size={13} className="text-teal-700 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-slate-400 font-semibold">Education</p>
+                          <p className="font-bold text-slate-800 truncate">{member.education || '-'}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <Briefcase size={13} className="text-teal-700 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-slate-400 font-semibold">Occupation</p>
+                          <p className="font-bold text-slate-800 truncate">{member.occupation || '-'}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <Phone size={13} className="text-teal-700 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-slate-400 font-semibold">Mobile</p>
+                          <p className="font-bold text-slate-800 truncate">{member.mobile || '-'}</p>
+                        </div>
                       </div>
                     </div>
 
                     {canUpdate && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => handleOpenEditMember(index)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-50"
+                          title="Edit"
+                          className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50/70 px-3 py-1 text-[11px] font-bold text-sky-700 hover:bg-sky-100 transition"
                         >
-                          <Edit3 size={14} />
+                          <Edit3 size={12} />
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleRemoveMember(index)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                          title="Remove"
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50/70 px-3 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition"
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={12} />
                           Remove
                         </button>
                       </div>
                     )}
                   </div>
 
-                  <div className="p-5">
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[140px_1fr]">
-                      {/* Photo Display */}
-                      <div className="flex justify-center lg:block">
-                        {member.photo ? (
-                          <img
-                            src={member.photo}
-                            alt={member.nameAddressGotra}
-                            className="h-32 w-32 rounded-2xl border border-slate-200 object-cover shadow-sm"
-                          />
-                        ) : (
-                          <div className="grid h-32 w-32 place-items-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-400">
-                            <User size={40} />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Member Fields Grid */}
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        <DetailItem icon={User} label="Name / Address / Gotra" value={member.nameAddressGotra} />
-                        <DetailItem label="Age" value={member.age ? `${member.age} Years` : '-'} />
-                        <DetailItem label="Gender" value={member.gender} />
-                        <DetailItem icon={GraduationCap} label="Education" value={member.education} />
-                        <DetailItem icon={Briefcase} label="Occupation" value={member.occupation} />
-                        <DetailItem icon={IndianRupee} label="Income" value={member.income ? `₹${member.income}` : '-'} />
-                        <DetailItem icon={Heart} label="Marital Status" value={member.maritalStatus} />
-                        <DetailItem icon={Users} label="Relation with Head" value={member.relationToHead} />
-                        <DetailItem icon={Phone} label="Mobile Number" value={member.mobile} />
-                        <DetailItem label="Member ID" value={member.id} />
-                      </div>
+                  {(member.maritalStatus || member.income || member.details || member.nameAddressGotra) && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-600">
+                      <span><strong>Name / Address / Gotra:</strong> {member.nameAddressGotra || '-'}</span>
+                      <span><strong>Marital Status:</strong> {member.maritalStatus || '-'}</span>
+                      <span><strong>Income:</strong> {member.income ? `₹${member.income}` : '-'}</span>
+                      {member.details && <span><strong>Additional Details:</strong> {member.details}</span>}
                     </div>
-
-                    {member.details && (
-                      <div className="mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5">
-                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-0.5">
-                          Additional Details
-                        </p>
-                        <p className="text-sm font-semibold text-slate-800">{member.details}</p>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </article>
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl border-2 border-dashed border-slate-200 py-12 text-center">
-              <Users size={44} className="mx-auto mb-3 text-slate-300" />
+            <div className="rounded-2xl border-2 border-dashed border-slate-200 py-10 text-center">
+              <Users size={40} className="mx-auto mb-2.5 text-slate-300" />
               <p className="text-sm font-extrabold text-slate-600">No family members registered</p>
               {canUpdate && (
                 <button
                   type="button"
                   onClick={handleOpenAddMember}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-teal-800"
                 >
                   <Plus size={14} /> Add First Family Member
                 </button>
               )}
             </div>
           )}
+          </div>
         </section>
 
         {/* Save Bar when editing */}

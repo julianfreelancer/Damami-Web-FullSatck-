@@ -3,7 +3,7 @@ import React from 'react';
 export const TABLE_CARD_CLASS = 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs';
 export const TABLE_CLASS = 'w-full text-left text-xs';
 export const THEAD_CLASS =
-  'bg-gradient-to-r from-primary to-teal-800 text-[11px] font-bold tracking-wide text-white border-b border-primary';
+  'bg-primary text-[11px] font-bold tracking-wide text-white border-b border-primary';
 export const TH_CLASS = 'px-2.5 py-2.5 whitespace-nowrap';
 export const TBODY_CLASS = 'divide-y divide-slate-100 font-medium';
 export const TR_CLASS = 'hover:bg-slate-50/70 transition';
