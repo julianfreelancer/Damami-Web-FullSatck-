@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, Download, Eye, Filter, RotateCcw } from 'lucide-react';
+import { Calendar, ChevronsUpDown, Download, Eye, Filter, Home, ListFilter, MapPin, RotateCcw } from 'lucide-react';
 import { certificateApi, type CertificateRecord } from '../../api/certificate.api';
 import { LoadingState } from '../common/LoadingState';
 import { EmptyState } from '../common/EmptyState';
@@ -144,19 +144,21 @@ export const CertificatesListView: React.FC<CertificatesListViewProps> = ({
   if (loading) return <LoadingState />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-black text-slate-900">{t.certificates}</h2>
-          <p className="text-xs text-slate-500">{subtitle}</p>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-lg font-black text-slate-900 shrink-0">{t.certificates}</h2>
+          <Home size={14} className="text-slate-400 shrink-0 hidden sm:inline" />
+          <span className="text-slate-300 hidden sm:inline">/</span>
+          <span className="text-xs text-slate-500 truncate hidden sm:inline">{subtitle}</span>
         </div>
         {headerBadge}
       </div>
 
-      {/* Search & Filter Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="flex-1 w-full">
+      {/* Filter Card */}
+      <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/80 via-white to-cyan-50/40 p-3 shadow-xs">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
             <SearchBar
               value={search}
               onChange={(val) => {
@@ -165,85 +167,87 @@ export const CertificatesListView: React.FC<CertificatesListViewProps> = ({
               }}
               placeholder={t.searchPlaceholderCertificates}
             />
-          </div>
-          <div className="w-full sm:w-auto flex flex-wrap gap-2">
-            <FilterDropdown
-              value={downloadFilter}
-              onChange={(val) => {
-                setDownloadFilter(val as CertificateDownloadFilter);
-                setCurrentPage(1);
-              }}
-              options={[
-                { label: t.allDownloads, value: 'all' },
-                { label: t.downloadedOnly, value: 'downloaded' },
-                { label: t.notDownloadedOnly, value: 'not_downloaded' },
-              ]}
-            />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 mb-1 flex items-center gap-1">
-              <Filter size={12} />
-              {t.cityDistrict}
-            </label>
-            <select
-              value={effectiveDistrict}
-              disabled={isAreaAdmin}
-              onChange={(e) => handleDistrictChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <option value="">{t.allDistricts}</option>
-              {districtOptions.map((dist) => (
-                <option key={dist} value={dist}>
-                  {dist}
-                </option>
-              ))}
-            </select>
+            <div className="relative flex items-center">
+              <MapPin size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <select
+                value={effectiveDistrict}
+                disabled={isAreaAdmin}
+                onChange={(e) => handleDistrictChange(e.target.value)}
+                aria-label={t.cityDistrict}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <option value="">{t.allDistricts}</option>
+                {districtOptions.map((dist) => (
+                  <option key={dist} value={dist}>
+                    {dist}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex items-center">
+              <ListFilter size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <select
+                value={effectiveTehsil}
+                disabled={isTehsilAdmin || !effectiveDistrict}
+                onChange={(e) => handleTehsilChange(e.target.value)}
+                aria-label={t.tehsilLabel}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <option value="">{t.allTehsils}</option>
+                {tehsilOptions.map((teh) => (
+                  <option key={teh} value={teh}>
+                    {teh}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex items-center">
+              <Filter size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <select
+                value={downloadFilter}
+                onChange={(e) => {
+                  setDownloadFilter(e.target.value as CertificateDownloadFilter);
+                  setCurrentPage(1);
+                }}
+                aria-label={t.allDownloads}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600 cursor-pointer"
+              >
+                {[
+                  { label: t.allDownloads, value: 'all' },
+                  { label: t.downloadedOnly, value: 'downloaded' },
+                  { label: t.notDownloadedOnly, value: 'not_downloaded' },
+                ].map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex items-center sm:col-span-2">
+              <Calendar size={14} className="pointer-events-none absolute left-3 text-teal-700/70" />
+              <input
+                type="date"
+                value={issuedDateFilter}
+                aria-label={t.issuedDate}
+                onChange={(e) => {
+                  setIssuedDateFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-teal-600"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 mb-1">
-              {t.tehsilLabel}
-            </label>
-            <select
-              value={effectiveTehsil}
-              disabled={isTehsilAdmin || !effectiveDistrict}
-              onChange={(e) => handleTehsilChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <option value="">{t.allTehsils}</option>
-              {tehsilOptions.map((teh) => (
-                <option key={teh} value={teh}>
-                  {teh}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 mb-1 flex items-center gap-1">
-              <Calendar size={12} />
-              {t.issuedDate}
-            </label>
-            <input
-              type="date"
-              value={issuedDateFilter}
-              onChange={(e) => {
-                setIssuedDateFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
-            />
-          </div>
-
-          <div className="flex items-end">
+          <div className="flex lg:flex-col justify-end gap-2 lg:w-36 shrink-0">
             <button
               type="button"
               onClick={handleResetFilters}
               disabled={!hasActiveFilters}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 py-2 px-3 text-xs font-bold text-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 py-2 px-3 text-xs font-bold text-slate-700 shadow-2xs transition disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <RotateCcw size={13} />
               {t.resetFilters}
@@ -260,10 +264,16 @@ export const CertificatesListView: React.FC<CertificatesListViewProps> = ({
             <table className={TABLE_CLASS}>
               <thead className={THEAD_CLASS}>
                 <tr>
-                  <th className={TH_CLASS}>{t.regId}</th>
+                  <th className={TH_CLASS}>
+                    <span className="inline-flex items-center gap-1">{t.regId} <ChevronsUpDown size={11} className="opacity-70" /></span>
+                  </th>
                   <th className={TH_CLASS}>{t.name}</th>
-                  <th className={TH_CLASS}>{t.cityDistrict}</th>
-                  <th className={TH_CLASS}>{t.issuedDate}</th>
+                  <th className={TH_CLASS}>
+                    <span className="inline-flex items-center gap-1">{t.cityDistrict} <ChevronsUpDown size={11} className="opacity-70" /></span>
+                  </th>
+                  <th className={TH_CLASS}>
+                    <span className="inline-flex items-center gap-1">{t.issuedDate} <ChevronsUpDown size={11} className="opacity-70" /></span>
+                  </th>
                   <th className={`${TH_CLASS} text-center`}>{t.downloadsCount}</th>
                   <th className={`${TH_CLASS} text-right`}>{t.actions}</th>
                 </tr>
@@ -276,7 +286,7 @@ export const CertificatesListView: React.FC<CertificatesListViewProps> = ({
                     <td className={`${TD_CLASS} text-slate-600 whitespace-nowrap`}>{c.district}</td>
                     <td className={`${TD_CLASS} text-slate-600 text-xs whitespace-nowrap`}>{c.issuedDate}</td>
                     <td className={`${TD_CLASS} text-center whitespace-nowrap`}>
-                      <StatusPill tone="teal" icon={downloadBadgeIcon || <Download size={13} />}>
+                      <StatusPill tone="teal" icon={downloadBadgeIcon || <Download size={12} />}>
                         {c.downloadCount} {t.downloadsTimes}
                       </StatusPill>
                     </td>
@@ -284,9 +294,9 @@ export const CertificatesListView: React.FC<CertificatesListViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setSelectedCert(c)}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-800 transition"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-teal-800 transition"
                       >
-                        {actionIcon || <Eye size={14} />}
+                        {actionIcon || <Eye size={13} />}
                         {t.downloadCertificate}
                       </button>
                     </td>
