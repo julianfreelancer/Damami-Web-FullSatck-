@@ -548,24 +548,58 @@ export function CertificateContent({
               justifyContent: 'flex-end',
             }}
           >
-            <div style={{ minWidth: '100px' }}>
+            <div style={{ minWidth: '125px' }}>
               <div
                 style={{
-                  height: '30px',
+                  height: '48px',
                   marginBottom: '5px',
                   borderBottom: `1.5px solid rgba(15, 76, 92, 0.45)`,
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
+                  paddingBottom: '2px',
                 }}
-              />
+              >
+                <img
+                  src="/sachiv.png"
+                  alt={t.certSecretary}
+                  style={{
+                    maxHeight: '44px',
+                    maxWidth: '120px',
+                    width: 'auto',
+                    height: 'auto',
+                    objectFit: 'contain',
+                    display: 'block',
+                  }}
+                />
+              </div>
               <p style={{ margin: 0 }}>{t.certSecretary}</p>
             </div>
-            <div style={{ minWidth: '100px' }}>
+            <div style={{ minWidth: '125px' }}>
               <div
                 style={{
-                  height: '30px',
+                  height: '48px',
                   marginBottom: '5px',
                   borderBottom: `1.5px solid rgba(15, 76, 92, 0.45)`,
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
+                  paddingBottom: '2px',
                 }}
-              />
+              >
+                <img
+                  src="/adhiyach.png"
+                  alt={t.certPresident}
+                  style={{
+                    maxHeight: '44px',
+                    maxWidth: '120px',
+                    width: 'auto',
+                    height: 'auto',
+                    objectFit: 'contain',
+                    display: 'block',
+                  }}
+                />
+              </div>
               <p style={{ margin: 0 }}>{t.certPresident}</p>
             </div>
           </div>
