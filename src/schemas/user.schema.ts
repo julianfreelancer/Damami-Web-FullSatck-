@@ -86,6 +86,7 @@ export const superAdminCreateUserSchema = z.object({
     .optional(),
 
   paymentStatus: z.enum(['paid', 'unpaid', 'pending']),
+  familyMembers: z.array(memberZodSchema).optional().default([]),
 });
 
 /**

@@ -1,5 +1,5 @@
 import axiosInstance from './axiosInstance';
-import type { UserRecord } from '../types/user.types';
+import type { FamilyMember, UserRecord } from '../types/user.types';
 
 export const userApi = {
   getCurrentUser: async (id?: string): Promise<UserRecord | null> => {
@@ -76,5 +76,38 @@ export const userApi = {
       console.error('Lookup member failed:', err);
       return [];
     }
+  },
+
+  addFamilyMember: async (userId: string, member: FamilyMember): Promise<FamilyMember[]> => {
+    const res = await axiosInstance.post(`/users/${encodeURIComponent(userId)}/family`, member);
+    if (res.data && Array.isArray(res.data.data)) {
+      return res.data.data;
+    }
+    throw new Error(res.data?.message || 'परिवार सदस्य जोड़ने में विफल');
+  },
+
+  updateFamilyMember: async (
+    userId: string,
+    memberId: string,
+    member: Partial<FamilyMember>,
+  ): Promise<FamilyMember[]> => {
+    const res = await axiosInstance.put(
+      `/users/${encodeURIComponent(userId)}/family/${encodeURIComponent(memberId)}`,
+      member,
+    );
+    if (res.data && Array.isArray(res.data.data)) {
+      return res.data.data;
+    }
+    throw new Error(res.data?.message || 'परिवार सदस्य अपडेट करने में विफल');
+  },
+
+  deleteFamilyMember: async (userId: string, memberId: string): Promise<FamilyMember[]> => {
+    const res = await axiosInstance.delete(
+      `/users/${encodeURIComponent(userId)}/family/${encodeURIComponent(memberId)}`,
+    );
+    if (res.data && Array.isArray(res.data.data)) {
+      return res.data.data;
+    }
+    throw new Error(res.data?.message || 'परिवार सदस्य हटाने में विफल');
   },
 };

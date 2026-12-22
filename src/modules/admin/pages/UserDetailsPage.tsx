@@ -35,6 +35,7 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { hasPermission } from '../../../permissions/permission.utils';
 import { adminApi } from '../../../api/admin.api';
 import { superAdminApi } from '../../../api/superAdmin.api';
+import { userApi } from '../../../api/user.api';
 import type { UserRecord, FamilyMember } from '../../../types/user.types';
 import { LoadingState } from '../../../components/common/LoadingState';
 import { showAlert } from '../../../utils/alert';
@@ -378,6 +379,11 @@ export const UserDetailsPage: React.FC = () => {
   };
 
   const handleRemoveMember = async (index: number) => {
+    if (!canUpdate || !user) {
+      showAlert.error('अधिकार अस्वीकृत (Permission Denied)', 'परिवार सदस्य हटाने की अनुमति नहीं है।');
+      return;
+    }
+
     const mem = familyMembers[index];
     const confirmed = await showAlert.confirm(
       'सदस्य हटाएं (Delete Member)?',
@@ -388,12 +394,33 @@ export const UserDetailsPage: React.FC = () => {
 
     if (!confirmed) return;
 
-    const updated = familyMembers.filter((_, i) => i !== index);
-    setFamilyMembers(updated);
-    if (editingMemberIndex === index) {
-      resetMemberForm();
+    const memberId = mem.id || (mem as unknown as { _id?: string })._id;
+    try {
+      showAlert.loading('हटाया जा रहा है...', 'परिवार सदस्य हटाया जा रहा है...');
+      let updated: FamilyMember[];
+      if (memberId) {
+        updated = await userApi.deleteFamilyMember(user.id, String(memberId));
+      } else {
+        const nextMembers = familyMembers.filter((_, i) => i !== index);
+        const updatedUser =
+          role === 'SUPERADMIN'
+            ? await superAdminApi.updateUser(user.id, { familyMembers: nextMembers })
+            : await adminApi.updateUser(user.id, { familyMembers: nextMembers }, role, permissions);
+        updated = updatedUser.familyMembers || nextMembers;
+      }
+
+      setFamilyMembers(updated);
+      setUser((prev) => (prev ? { ...prev, familyMembers: updated } : prev));
+      setFormData((prev) => ({ ...prev, familyMembers: updated }));
+      if (editingMemberIndex === index) {
+        resetMemberForm();
+      }
+      showAlert.close();
+      showAlert.success('परिवार सदस्य हटा दिया गया');
+    } catch (err: any) {
+      showAlert.close();
+      showAlert.error('त्रुटि (Delete Failed)', err?.response?.data?.message || err?.message || 'सदस्य हटाने में त्रुटि हुई।');
     }
-    showAlert.success('परिवार सदस्य हटा दिया गया');
   };
 
   const handleMemberPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -411,7 +438,12 @@ export const UserDetailsPage: React.FC = () => {
     }
   };
 
-  const handleSaveMember = () => {
+  const handleSaveMember = async () => {
+    if (!canUpdate || !user) {
+      showAlert.error('अधिकार अस्वीकृत (Permission Denied)', 'परिवार सदस्य सहेजने की अनुमति नहीं है।');
+      return;
+    }
+
     if (!memberForm.nameAddressGotra.trim()) {
       showAlert.warning('विवरण आवश्यक है', 'कृपया परिवार सदस्य का नाम / पता / गोत्र दर्ज करें।');
       return;
@@ -425,25 +457,54 @@ export const UserDetailsPage: React.FC = () => {
       return;
     }
 
-    if (editingMemberIndex === -1) {
-      // Adding new member
-      const newMember = {
-        ...memberForm,
-        id: memberForm.id || `fm-${Date.now()}`,
-      };
-      setFamilyMembers([...familyMembers, newMember]);
-      showAlert.success('सदस्य जोड़ा गया (Member Added)');
-    } else if (editingMemberIndex !== null && editingMemberIndex >= 0) {
-      // Updating existing member
-      const updated = [...familyMembers];
-      updated[editingMemberIndex] = memberForm;
-      setFamilyMembers(updated);
-      showAlert.success('सदस्य अद्यतन हुआ (Member Updated)');
+    try {
+      showAlert.loading('सहेजा जा रहा है...', 'परिवार सदस्य सुरक्षित किया जा रहा है...');
+      let updatedMembers: FamilyMember[];
+
+      if (editingMemberIndex === -1) {
+        const newMember: FamilyMember = {
+          ...memberForm,
+          id: memberForm.id || `fm-${Date.now()}`,
+        };
+        updatedMembers = await userApi.addFamilyMember(user.id, newMember);
+        showAlert.close();
+        showAlert.success('सदस्य जोड़ा गया (Member Added)');
+      } else if (editingMemberIndex !== null && editingMemberIndex >= 0) {
+        const existingMember = familyMembers[editingMemberIndex];
+        const memberId =
+          existingMember?.id ||
+          (existingMember as unknown as { _id?: string })?._id ||
+          memberForm.id;
+
+        if (memberId) {
+          updatedMembers = await userApi.updateFamilyMember(user.id, String(memberId), memberForm);
+        } else {
+          const nextMembers = [...familyMembers];
+          nextMembers[editingMemberIndex] = memberForm;
+          const updatedUser =
+            role === 'SUPERADMIN'
+              ? await superAdminApi.updateUser(user.id, { familyMembers: nextMembers })
+              : await adminApi.updateUser(user.id, { familyMembers: nextMembers }, role, permissions);
+          updatedMembers = updatedUser.familyMembers || nextMembers;
+        }
+        showAlert.close();
+        showAlert.success('सदस्य अद्यतन हुआ (Member Updated)');
+      } else {
+        showAlert.close();
+        return;
+      }
+
+      setFamilyMembers(updatedMembers);
+      setUser((prev) => (prev ? { ...prev, familyMembers: updatedMembers } : prev));
+      setFormData((prev) => ({ ...prev, familyMembers: updatedMembers }));
+      resetMemberForm();
+    } catch (err: any) {
+      showAlert.close();
+      showAlert.error(
+        'सहेजने में त्रुटि (Save Failed)',
+        err?.response?.data?.message || err?.message || 'परिवार सदस्य सहेजने में त्रुटि हुई।',
+      );
     }
-
-    resetMemberForm();
-
-    resetMemberForm();
   };
 
   /* -------------------------------------------------------------------------- */
@@ -1066,7 +1127,7 @@ export const UserDetailsPage: React.FC = () => {
             description="Complete listing of all registered family members and dependents"
             count={familyMembers.length}
             action={
-              isEditing && (
+              canUpdate && (
                 <button
                   type="button"
                   onClick={handleOpenAddMember}
@@ -1080,7 +1141,7 @@ export const UserDetailsPage: React.FC = () => {
           />
 
           {/* FAMILY MEMBER EDITOR FORM (WHEN ADDING OR EDITING A MEMBER) */}
-          {isEditing && editingMemberIndex !== null && (
+          {canUpdate && editingMemberIndex !== null && (
             <div className="mb-6 rounded-3xl border-2 border-teal-600 bg-teal-50/40 p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-teal-200 pb-3">
                 <h3 className="text-sm font-extrabold text-teal-950">
@@ -1318,7 +1379,7 @@ export const UserDetailsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {isEditing && (
+                    {canUpdate && (
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -1388,7 +1449,7 @@ export const UserDetailsPage: React.FC = () => {
             <div className="rounded-3xl border-2 border-dashed border-slate-200 py-12 text-center">
               <Users size={44} className="mx-auto mb-3 text-slate-300" />
               <p className="text-sm font-extrabold text-slate-600">No family members registered</p>
-              {isEditing && (
+              {canUpdate && (
                 <button
                   type="button"
                   onClick={handleOpenAddMember}

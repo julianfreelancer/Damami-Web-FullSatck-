@@ -153,6 +153,7 @@ export const createSuperAdminUserSchema = z.object({
     ])
     .optional()
     .default("USER"),
+  familyMembers: z.array(familyMemberSchema).optional().default([]),
 });
 
 export const locationFilterQuerySchema = z.object({

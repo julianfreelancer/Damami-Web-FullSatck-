@@ -360,12 +360,19 @@ export const createSuperAdminUser = async (
 
   const regId = body.regId || (await generateNextRegId());
   const randomPassword = crypto.randomBytes(16).toString("hex") + "A1!";
+  const familyMembers = Array.isArray(body.familyMembers)
+    ? body.familyMembers.map((fm: Record<string, unknown>, idx: number) => ({
+        ...fm,
+        id: (typeof fm.id === "string" && fm.id.trim()) || `fm-${idx + 1}`,
+      }))
+    : [];
 
   const newUser = await User.create({
     ...body,
     email,
     password: randomPassword,
     regId,
+    familyMembers,
     status: body.status || "active",
     paymentStatus: body.paymentStatus || "unpaid",
     certificateDownloaded: false,
