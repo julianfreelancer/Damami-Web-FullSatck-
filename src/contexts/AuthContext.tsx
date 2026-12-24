@@ -21,6 +21,7 @@ interface AuthContextType {
   role: UserRole;
   permissions: AdminPermissions;
   isAuthenticated: boolean;
+  isAuthReady: boolean;
   login: (
     identifier: string,
     role?: UserRole,
@@ -31,17 +32,26 @@ interface AuthContextType {
   updateAdminPermissions: (newPermissions: AdminPermissions) => void;
 }
 
+const DEFAULT_GUEST_USER: AuthUser = {
+  id: 'usr-01',
+  name: 'अतिथि (Guest User)',
+  email: 'user@damamisamaj.org',
+  role: 'USER',
+};
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [role, setRole] = useState<UserRole>(() => {
-    const saved = localStorage.getItem('app_user_role');
-    return (saved as UserRole) || 'USER';
-  });
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [role, setRole] = useState<UserRole>('USER');
+  const [user, setUser] = useState<AuthUser | null>(DEFAULT_GUEST_USER);
+  const [permissions, setPermissions] = useState<AdminPermissions>(
+    DEFAULT_ADMIN_PERMISSIONS
+  );
 
-  const [user, setUser] = useState<AuthUser | null>(() => {
+  useEffect(() => {
     const savedRole =
       (localStorage.getItem('app_user_role') as UserRole) || 'USER';
     const savedName = localStorage.getItem('app_user_name') || '';
@@ -49,51 +59,59 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     const savedDistrict = localStorage.getItem('app_user_district') || '';
     const savedTehsil = localStorage.getItem('app_user_tehsil') || '';
 
+    setRole(savedRole);
+
     if (savedRole === 'USER') {
-      return {
+      setUser({
         id: 'usr-01',
         name: savedName || 'अतिथि (Guest User)',
         email: savedEmail || 'user@damamisamaj.org',
         role: 'USER',
-      };
+      });
+    } else {
+      setUser({
+        id: `usr-${savedRole.toLowerCase()}-01`,
+        name:
+          savedName ||
+          (savedRole === 'SUPERADMIN'
+            ? 'सुपर एडमिन'
+            : savedRole === 'TEHSIL_ADMIN'
+              ? 'तहसील एडमिन'
+              : savedRole === 'DISTRICT_ADMIN'
+                ? 'जिला एडमिन'
+                : 'रमेश शर्मा (एडमिन)'),
+        email: savedEmail || `${savedRole.toLowerCase()}@damamisamaj.org`,
+        role: savedRole,
+        assignedDistrict: savedDistrict,
+        assignedTehsil: savedTehsil,
+      });
     }
 
-    return {
-      id: `usr-${savedRole.toLowerCase()}-01`,
-      name:
-        savedName ||
-        (savedRole === 'SUPERADMIN'
-          ? 'सुपर एडमिन'
-          : savedRole === 'TEHSIL_ADMIN'
-            ? 'तहसील एडमिन'
-            : savedRole === 'DISTRICT_ADMIN'
-              ? 'जिला एडमिन'
-              : 'रमेश शर्मा (एडमिन)'),
-      email: savedEmail || `${savedRole.toLowerCase()}@damamisamaj.org`,
-      role: savedRole,
-      assignedDistrict: savedDistrict,
-      assignedTehsil: savedTehsil,
-    };
-  });
-
-  const [permissions, setPermissions] = useState<AdminPermissions>(() => {
     const savedPerms = localStorage.getItem('app_admin_permissions');
+    if (savedPerms) {
+      try {
+        setPermissions(JSON.parse(savedPerms));
+      } catch {
+        localStorage.removeItem('app_admin_permissions');
+        setPermissions(DEFAULT_ADMIN_PERMISSIONS);
+      }
+    }
 
-    return savedPerms
-      ? JSON.parse(savedPerms)
-      : DEFAULT_ADMIN_PERMISSIONS;
-  });
+    setIsAuthReady(true);
+  }, []);
 
   useEffect(() => {
+    if (!isAuthReady) return;
     localStorage.setItem('app_user_role', role);
-  }, [role]);
+  }, [role, isAuthReady]);
 
   useEffect(() => {
+    if (!isAuthReady) return;
     localStorage.setItem(
       'app_admin_permissions',
       JSON.stringify(permissions)
     );
-  }, [permissions]);
+  }, [permissions, isAuthReady]);
 
   const login = async (
     identifier: string,
@@ -169,6 +187,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         role,
         permissions,
         isAuthenticated: isAnyAdminRole(role),
+        isAuthReady,
         login,
         logout,
         switchRole,

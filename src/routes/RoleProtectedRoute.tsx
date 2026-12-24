@@ -19,7 +19,11 @@ export const getDashboardPathForRole = (role: UserRole): string => {
 };
 
 export const RoleProtectedRoute: React.FC<RoleProtectedRouteProps> = ({ allowedRoles, children }) => {
-  const { role } = useAuth();
+  const { role, isAuthReady } = useAuth();
+
+  if (!isAuthReady) {
+    return null;
+  }
 
   if (!allowedRoles.includes(role)) {
     return <Navigate to={getDashboardPathForRole(role)} replace />;

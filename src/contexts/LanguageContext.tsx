@@ -14,14 +14,20 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>(() => {
+  const [language, setLanguageState] = useState<Language>('hi');
+
+  useEffect(() => {
     const saved = localStorage.getItem('app_language');
-    return (saved === 'en' || saved === 'hi') ? saved : 'hi';
-  });
+    if (saved === 'en' || saved === 'hi') {
+      setLanguageState(saved);
+    }
+  }, []);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem('app_language', lang);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('app_language', lang);
+    }
   };
 
   const toggleLanguage = () => {

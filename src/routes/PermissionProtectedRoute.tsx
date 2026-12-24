@@ -15,7 +15,11 @@ export const PermissionProtectedRoute: React.FC<PermissionProtectedRouteProps> =
   permissionKey,
   children,
 }) => {
-  const { role, permissions } = useAuth();
+  const { role, permissions, isAuthReady } = useAuth();
+
+  if (!isAuthReady) {
+    return null;
+  }
 
   const allowed = hasPermission(role, permissions, permissionKey);
 
